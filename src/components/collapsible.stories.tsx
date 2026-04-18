@@ -1,61 +1,70 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './collapsible'
-import { Button } from './button'
-import { ChevronsUpDownIcon } from 'lucide-react'
+import { Info } from 'lucide-react'
 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible'
+import { expect, userEvent } from 'storybook/test'
+
+/**
+ * An interactive component which expands/collapses a panel.
+ */
 const meta = {
   title: 'Components/Collapsible',
   component: Collapsible,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
-  argTypes: {
-    open: { control: 'boolean' },
-    disabled: { control: 'boolean' },
+  argTypes: {},
+  args: {
+    className: 'w-96',
+    disabled: false,
+  },
+  render: (args) => (
+    <Collapsible {...args}>
+      <CollapsibleTrigger className="flex gap-2">
+        <h3 className="font-semibold">Can I use this in my project?</h3>
+        <Info className="size-6" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        Yes. Free to use for personal and commercial projects. No attribution required.
+      </CollapsibleContent>
+    </Collapsible>
+  ),
+  parameters: {
+    layout: 'centered',
   },
 } satisfies Meta<typeof Collapsible>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** Default collapsible. */
-export const Default: Story = {
-  render: (args) => (
-    <Collapsible {...args} className="w-80 space-y-2">
-      <div className="flex items-center justify-between gap-4 px-4">
-        <h4 className="text-sm font-semibold">@peduarte starred 3 repositories</h4>
-        <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="sm">
-            <ChevronsUpDownIcon className="size-4" />
-            <span className="sr-only">Toggle</span>
-          </Button>
-        </CollapsibleTrigger>
-      </div>
-      <div className="rounded-md border px-4 py-2 text-sm">@radix-ui/primitives</div>
-      <CollapsibleContent className="space-y-2">
-        <div className="rounded-md border px-4 py-2 text-sm">@radix-ui/colors</div>
-        <div className="rounded-md border px-4 py-2 text-sm">@stitches/react</div>
-      </CollapsibleContent>
-    </Collapsible>
-  ),
+/**
+ * The default form of the collapsible.
+ */
+export const Default: Story = {}
+
+/**
+ * Use the `disabled` prop to disable the interaction.
+ */
+export const Disabled: Story = {
+  args: {
+    disabled: true,
+  },
 }
 
-/** Default open collapsible. */
-export const DefaultOpen: Story = {
-  render: (args) => (
-    <Collapsible {...args} defaultOpen className="w-80 space-y-2">
-      <div className="flex items-center justify-between gap-4 px-4">
-        <h4 className="text-sm font-semibold">Files</h4>
-        <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="sm">
-            <ChevronsUpDownIcon className="size-4" />
-          </Button>
-        </CollapsibleTrigger>
-      </div>
-      <CollapsibleContent className="space-y-2">
-        <div className="rounded-md border px-4 py-2 text-sm">index.ts</div>
-        <div className="rounded-md border px-4 py-2 text-sm">utils.ts</div>
-        <div className="rounded-md border px-4 py-2 text-sm">types.ts</div>
-      </CollapsibleContent>
-    </Collapsible>
-  ),
+export const ShouldOpenClose: Story = {
+  name: 'when collapsable trigger is clicked, should show content',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, step }) => {
+    const trigger = await canvas.findByRole('button')
+
+    await step('Open the collapsible', async () => {
+      await userEvent.click(trigger, { delay: 100 })
+      expect(await canvas.queryByText(/yes/i, { exact: true })).toBeVisible()
+    })
+
+    await step('Close the collapsible', async () => {
+      await userEvent.click(trigger, { delay: 100 })
+      expect(await canvas.queryByText(/yes/i, { exact: true })).toBeNull()
+    })
+  },
 }

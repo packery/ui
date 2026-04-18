@@ -1,6 +1,7 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import type { ComponentProps } from 'react'
-import { fn } from 'storybook/test'
+import { BellRing } from 'lucide-react'
+
 import { Button } from './button'
 import {
   Card,
@@ -12,130 +13,121 @@ import {
   CardTitle,
 } from './card'
 
-type CardStoryArgs = ComponentProps<typeof Card> & {
-  onUpgradeClick?: () => void
-  onDismissClick?: () => void
-}
+const notifications = [
+  {
+    title: 'Your call has been confirmed.',
+    description: '1 hour ago',
+  },
+  {
+    title: 'You have a new message!',
+    description: '1 hour ago',
+  },
+  {
+    title: 'Your subscription is expiring soon!',
+    description: '2 hours ago',
+  },
+]
 
+/**
+ * Displays a card with header, content, and footer.
+ */
 const meta = {
   title: 'Components/Card',
   component: Card,
+  tags: ['autodocs'],
+  argTypes: {},
+  args: {
+    className: 'w-96',
+  },
   parameters: {
     layout: 'centered',
   },
-  tags: ['autodocs'],
-  argTypes: {
-    size: {
-      control: 'select',
-      options: ['default', 'sm'],
-    },
-    className: {
-      table: {
-        disable: true,
-      },
-    },
-    children: {
-      table: {
-        disable: true,
-      },
-    },
-    onUpgradeClick: {
-      control: false,
-      table: {
-        category: 'Actions',
-      },
-    },
-    onDismissClick: {
-      control: false,
-      table: {
-        category: 'Actions',
-      },
-    },
-  },
-  args: {
-    size: 'default',
-  },
-} satisfies Meta<CardStoryArgs>
+} satisfies Meta<typeof Card>
 
 export default meta
-type Story = StoryObj<CardStoryArgs>
+
+type Story = StoryObj<typeof meta>
 
 /**
- * The default card provides a balanced layout with title, description, and content.
+ * The default form of the card.
  */
 export const Default: Story = {
   render: (args) => (
-    <Card {...args} className="w-[380px]">
+    <Card {...args}>
       <CardHeader>
-        <CardTitle>Team Performance</CardTitle>
-        <CardDescription>Weekly update for the product squad.</CardDescription>
+        <CardTitle>Notifications</CardTitle>
+        <CardDescription>You have 3 unread messages.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <p>Velocity improved by 12% compared to last sprint.</p>
+      <CardContent className="grid gap-4">
+        {notifications.map((notification, index) => (
+          <div key={index} className="flex items-center gap-4">
+            <BellRing className="size-6" />
+            <div>
+              <p>{notification.title}</p>
+              <p className="text-foreground/60">{notification.description}</p>
+            </div>
+          </div>
+        ))}
       </CardContent>
+      <CardFooter>
+        <Button variant="link">Close</Button>
+      </CardFooter>
     </Card>
   ),
 }
 
 /**
- * The compact card uses reduced spacing for dense UIs like side panels.
+ * Use the `CardAction` component to add interactive elements in the header.
  */
-export const Small: Story = {
-  args: {
-    size: 'sm',
-  },
+export const WithCardAction: Story = {
   render: (args) => (
-    <Card {...args} className="w-[320px]">
+    <Card {...args}>
       <CardHeader>
-        <CardTitle>Deployment Status</CardTitle>
-        <CardDescription>Production environment</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p>All systems operational.</p>
-      </CardContent>
-    </Card>
-  ),
-}
-
-/**
- * A composed scenario with realistic header, content metrics, and footer actions.
- */
-export const UsageSummary: Story = {
-  args: {
-    onUpgradeClick: fn(),
-    onDismissClick: fn(),
-  },
-  render: ({ onUpgradeClick, onDismissClick, ...args }) => (
-    <Card {...args} className="w-[420px]">
-      <CardHeader className="border-b">
-        <CardTitle>Usage Summary</CardTitle>
-        <CardDescription>Billing period: Apr 01 - Apr 30</CardDescription>
+        <CardTitle>Team Settings</CardTitle>
+        <CardDescription>Manage your team preferences</CardDescription>
         <CardAction>
-          <Button variant="outline" size="sm" onClick={onDismissClick}>
-            Dismiss
+          <Button size="sm" variant="outline">
+            Edit
           </Button>
         </CardAction>
       </CardHeader>
-      <CardContent className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-muted-foreground">API requests</span>
-          <span className="font-medium">84,120 / 100,000</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-muted-foreground">Storage</span>
-          <span className="font-medium">42 GB / 50 GB</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-muted-foreground">Team seats</span>
-          <span className="font-medium">9 / 10</span>
-        </div>
+      <CardContent>
+        <p>Configure team members, permissions, and notifications.</p>
       </CardContent>
-      <CardFooter className="justify-end gap-2 border-t">
-        <Button variant="secondary" onClick={onDismissClick}>
-          Maybe later
-        </Button>
-        <Button onClick={onUpgradeClick}>Upgrade plan</Button>
+      <CardFooter>
+        <Button variant="ghost">Cancel</Button>
+        <Button className="ml-auto">Save Changes</Button>
       </CardFooter>
+    </Card>
+  ),
+}
+
+/**
+ * A minimal card with only content, no header or footer.
+ */
+export const MinimalCard: Story = {
+  render: (args) => (
+    <Card {...args}>
+      <CardContent>
+        <p className="text-sm">
+          This is a minimal card with only content. Perfect for displaying simple information
+          without the need for a header or footer.
+        </p>
+      </CardContent>
+    </Card>
+  ),
+}
+
+/**
+ * A card with only a header section, no content or footer.
+ */
+export const HeaderOnly: Story = {
+  render: (args) => (
+    <Card {...args}>
+      <CardHeader>
+        <CardTitle>Quick Stats</CardTitle>
+        <CardDescription>Your account summary at a glance. Click for details.</CardDescription>
+      </CardHeader>
     </Card>
   ),
 }

@@ -1,105 +1,93 @@
+import { action } from 'storybook/actions'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
 import { toast } from 'sonner'
+
 import { Button } from './button'
 import { Toaster } from './sonner'
 
 /**
- * Sonner toast notifications. The `Toaster` component renders the toast container;
- * use `toast()` from 'sonner' to trigger toasts programmatically.
- *
- * Note: this component uses `next-themes` internally. In Storybook the theme
- * defaults to 'system'. Use the decorator below to mount the Toaster.
+ * An opinionated toast component for React.
  */
-const meta = {
+const meta: Meta<typeof Toaster> = {
   title: 'Components/Sonner',
   component: Toaster,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
-  decorators: [
-    (Story) => (
-      <div className="flex flex-col gap-3">
-        <Story />
-        <Toaster />
-      </div>
-    ),
-  ],
+  argTypes: {},
+  args: {
+    position: 'bottom-right',
+  },
+  parameters: {
+    layout: 'fullscreen',
+  },
+  render: (args) => (
+    <div className="flex min-h-96 items-center justify-center space-x-2">
+      <Button
+        onClick={() =>
+          toast('Event has been created', {
+            description: new Date().toLocaleString(),
+            action: {
+              label: 'Undo',
+              onClick: action('Undo clicked'),
+            },
+          })
+        }
+      >
+        Show Toast
+      </Button>
+      <Toaster {...args} />
+    </div>
+  ),
 } satisfies Meta<typeof Toaster>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** Default success toast. */
-export const Success: Story = {
-  render: () => (
-    <Button onClick={() => toast.success('File saved successfully')}>Show Success</Button>
-  ),
+/**
+ * The default form of the toaster.
+ */
+export const Default: Story = {}
+
+export const ShouldShowToast: Story = {
+  name: 'when clicking Show Toast button, should show a toast',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement, step }) => {
+    const canvasBody = within(canvasElement.ownerDocument.body)
+    const triggerBtn = await canvasBody.findByRole('button', {
+      name: /show/i,
+    })
+
+    await step('create a toast', async () => {
+      await userEvent.click(triggerBtn)
+      await waitFor(() => expect(canvasBody.queryByRole('listitem')).toBeInTheDocument())
+    })
+
+    await step('create more toasts', async () => {
+      await userEvent.click(triggerBtn)
+      await userEvent.click(triggerBtn)
+      await waitFor(() => expect(canvasBody.getAllByRole('listitem')).toHaveLength(3))
+    })
+  },
 }
 
-/** Error toast for destructive feedback. */
-export const Error: Story = {
-  render: () => (
-    <Button variant="destructive" onClick={() => toast.error('Failed to delete file')}>
-      Show Error
-    </Button>
-  ),
-}
+export const ShouldCloseToast: Story = {
+  name: 'when clicking the close button, should close the toast',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement, step }) => {
+    const canvasBody = within(canvasElement.ownerDocument.body)
+    const triggerBtn = await canvasBody.findByRole('button', {
+      name: /show/i,
+    })
 
-/** Info toast for neutral messages. */
-export const Info: Story = {
-  render: () => (
-    <Button variant="outline" onClick={() => toast.info('New version available')}>
-      Show Info
-    </Button>
-  ),
-}
+    await step('create a toast', async () => {
+      await userEvent.click(triggerBtn)
+    })
 
-/** Warning toast for cautionary messages. */
-export const Warning: Story = {
-  render: () => (
-    <Button variant="outline" onClick={() => toast.warning('Storage almost full')}>
-      Show Warning
-    </Button>
-  ),
-}
-
-/** Loading toast that resolves to success — useful for async operations. */
-export const LoadingToPromise: Story = {
-  render: () => (
-    <Button
-      variant="outline"
-      onClick={() => {
-        const promise = new Promise<void>((resolve) => setTimeout(resolve, 2000))
-        toast.promise(promise, {
-          loading: 'Uploading…',
-          success: 'Upload complete',
-          error: 'Upload failed',
-        })
-      }}
-    >
-      Show Loading → Success
-    </Button>
-  ),
-}
-
-/** All toast types side by side. */
-export const AllTypes: Story = {
-  render: () => (
-    <div className="flex flex-wrap gap-2">
-      <Button size="sm" onClick={() => toast.success('Saved')}>
-        Success
-      </Button>
-      <Button size="sm" variant="destructive" onClick={() => toast.error('Error')}>
-        Error
-      </Button>
-      <Button size="sm" variant="outline" onClick={() => toast.info('Info')}>
-        Info
-      </Button>
-      <Button size="sm" variant="outline" onClick={() => toast.warning('Warning')}>
-        Warning
-      </Button>
-      <Button size="sm" variant="secondary" onClick={() => toast('Default message')}>
-        Default
-      </Button>
-    </div>
-  ),
+    await step('close the toast', async () => {
+      await userEvent.click(await canvasBody.findByRole('button', { name: /undo/i }))
+      await waitFor(() => expect(canvasBody.queryByRole('listitem')).not.toBeInTheDocument())
+    })
+  },
 }

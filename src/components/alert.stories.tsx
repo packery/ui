@@ -1,91 +1,53 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { fn } from 'storybook/test'
-import { Alert, AlertAction, AlertDescription, AlertTitle } from './alert'
-import { Button } from './button'
-import { CircleAlert, TriangleAlert } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 
-const onReviewStorage = fn()
+import { Alert, AlertDescription, AlertTitle } from './alert'
 
+/**
+ * Displays a callout for user attention.
+ */
 const meta = {
   title: 'Components/Alert',
   component: Alert,
-  parameters: {
-    layout: 'padded',
-  },
   tags: ['autodocs'],
   argTypes: {
     variant: {
-      control: 'select',
       options: ['default', 'destructive'],
-    },
-    className: {
-      table: {
-        disable: true,
-      },
-    },
-    children: {
-      table: {
-        disable: true,
-      },
+      control: { type: 'radio' },
     },
   },
   args: {
     variant: 'default',
   },
+  render: (args) => (
+    <Alert {...args}>
+      <AlertTitle>Heads up!</AlertTitle>
+      <AlertDescription>You can add components to your app using the cli.</AlertDescription>
+    </Alert>
+  ),
 } satisfies Meta<typeof Alert>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
-
 /**
- * The default alert for general informational feedback.
+ * The default form of the alert.
  */
-export const Default: Story = {
-  render: (args) => (
-    <Alert {...args}>
-      <CircleAlert />
-      <AlertTitle>Scheduled maintenance</AlertTitle>
-      <AlertDescription>
-        Service window starts on 2026-04-20 at 02:00 UTC and is expected to last 15 minutes.
-      </AlertDescription>
-    </Alert>
-  ),
-}
+export const Default: Story = {}
 
 /**
- * Use the destructive variant to highlight critical problems.
+ * Use the `destructive` alert to indicate a destructive action.
  */
 export const Destructive: Story = {
+  render: (args) => (
+    <Alert {...args}>
+      <AlertCircle className="h-4 w-4" />
+      <AlertTitle>Error</AlertTitle>
+      <AlertDescription>Your session has expired. Please log in again.</AlertDescription>
+    </Alert>
+  ),
   args: {
     variant: 'destructive',
   },
-  render: (args) => (
-    <Alert {...args}>
-      <TriangleAlert />
-      <AlertTitle>Payment failed</AlertTitle>
-      <AlertDescription>
-        We could not charge invoice INV-1042. Update your billing method to avoid service interruption.
-      </AlertDescription>
-    </Alert>
-  ),
-}
-
-/**
- * Composed alert with title, description, and action area.
- */
-export const WithAction: Story = {
-  render: (args) => (
-    <Alert {...args}>
-      <CircleAlert />
-      <AlertTitle>Storage almost full</AlertTitle>
-      <AlertDescription>
-        Workspace usage reached 92% of the 10 GB limit. Review large files to keep uploads available.
-      </AlertDescription>
-      <AlertAction>
-        <Button variant="outline" size="sm" onClick={onReviewStorage}>
-          Review
-        </Button>
-      </AlertAction>
-    </Alert>
-  ),
 }

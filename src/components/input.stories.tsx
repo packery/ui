@@ -1,123 +1,99 @@
+import { expect, userEvent } from 'storybook/test'
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { fn } from 'storybook/test'
-import { Input } from './input'
 
+import { Button } from './button'
+import { Input } from './input'
+import { Label } from './label'
+
+/**
+ * Displays a form input field or a component that looks like an input field.
+ */
 const meta = {
   title: 'Components/Input',
   component: Input,
+  tags: ['autodocs'],
+  argTypes: {},
+  args: {
+    className: 'w-96',
+    type: 'email',
+    placeholder: 'Email',
+    disabled: false,
+  },
   parameters: {
     layout: 'centered',
-  },
-  tags: ['autodocs'],
-  argTypes: {
-    'type': {
-      control: 'select',
-      options: ['text', 'email', 'password', 'number', 'search', 'tel', 'url'],
-    },
-    'placeholder': { control: 'text' },
-    'disabled': { control: 'boolean' },
-    'required': { control: 'boolean' },
-    'aria-invalid': { control: 'boolean' },
-    'className': {
-      table: { disable: true },
-    },
-    'style': {
-      table: { disable: true },
-    },
-    'onChange': {
-      table: { disable: true },
-    },
-    'onInput': {
-      table: { disable: true },
-    },
-  },
-  args: {
-    type: 'text',
-    placeholder: 'Enter a value',
-    disabled: false,
-    required: false,
-    className: 'w-80',
-    onChange: fn(),
-    onInput: fn(),
   },
 } satisfies Meta<typeof Input>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** Base input used for simple text entry in forms and filters. */
+/**
+ * The default form of the input field.
+ */
 export const Default: Story = {}
 
-/** Email capture pattern with label and helper copy for onboarding forms. */
-export const EmailField: Story = {
-  render: (args) => (
-    <div className="grid w-[22rem] gap-1.5">
-      <label className="text-sm font-medium" htmlFor={args.id}>
-        Work email
-      </label>
-      <Input {...args} />
-      <p id={args['aria-describedby']} className="text-xs text-muted-foreground">
-        Use your company address for team access.
-      </p>
-    </div>
-  ),
-  args: {
-    'id': 'email-field',
-    'aria-describedby': 'email-field-help',
-    'type': 'email',
-    'autoComplete': 'email',
-    'placeholder': 'you@company.com',
-    'required': true,
-  },
-}
-
-/** Validation state pattern showing error treatment and assistive text wiring. */
-export const InvalidEmail: Story = {
-  render: (args) => (
-    <div className="grid w-[22rem] gap-1.5">
-      <label className="text-sm font-medium" htmlFor={args.id}>
-        Email
-      </label>
-      <Input {...args} />
-      <p id={args['aria-describedby']} className="text-xs text-destructive">
-        Enter a valid email address.
-      </p>
-    </div>
-  ),
-  args: {
-    'id': 'invalid-email-field',
-    'type': 'email',
-    'defaultValue': 'name@',
-    'aria-invalid': true,
-    'aria-describedby': 'invalid-email-help',
-    'placeholder': 'you@company.com',
-  },
-}
-
-/** Composed search row for toolbars with an input and adjacent submit action. */
-export const SearchRow: Story = {
-  render: (args) => (
-    <div className="flex w-[28rem] items-center gap-2">
-      <Input {...args} />
-      <button
-        type="button"
-        className="inline-flex h-9 items-center rounded-md border border-input px-3 text-sm font-medium"
-      >
-        Search
-      </button>
-    </div>
-  ),
-  args: {
-    type: 'search',
-    placeholder: 'Search invoices...',
-    className: 'w-full',
-  },
-}
-
-/** Disabled state for read-only workflows and unavailable actions. */
+/**
+ * Use the `disabled` prop to make the input non-interactive and appears faded,
+ * indicating that input is not currently accepted.
+ */
 export const Disabled: Story = {
-  args: {
-    disabled: true,
-    placeholder: 'Disabled input',
+  args: { disabled: true },
+}
+
+/**
+ * Use the `Label` component to includes a clear, descriptive label above or
+ * alongside the input area to guide users.
+ */
+export const WithLabel: Story = {
+  render: (args) => (
+    <div className="grid items-center gap-1.5">
+      <Label htmlFor="email">{args.placeholder}</Label>
+      <Input {...args} id="email" />
+    </div>
+  ),
+}
+
+/**
+ * Use a text element below the input field to provide additional instructions
+ * or information to users.
+ */
+export const WithHelperText: Story = {
+  render: (args) => (
+    <div className="grid items-center gap-1.5">
+      <Label htmlFor="email-2">{args.placeholder}</Label>
+      <Input {...args} id="email-2" />
+      <p className="text-foreground/60 text-sm">Enter your email address.</p>
+    </div>
+  ),
+}
+
+/**
+ * Use the `Button` component to indicate that the input field can be submitted
+ * or used to trigger an action.
+ */
+export const WithButton: Story = {
+  render: (args) => (
+    <div className="flex items-center space-x-2">
+      <Input {...args} />
+      <Button type="submit">Subscribe</Button>
+    </div>
+  ),
+}
+
+export const ShouldEnterText: Story = {
+  name: 'when user enters text, should see it in the input field',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, step }) => {
+    const input = await canvas.findByPlaceholderText(/email/i)
+    const mockedInput = 'mocked@shadcn.com'
+
+    await step('focus and type into the input field', async () => {
+      await userEvent.click(input)
+      await userEvent.type(input, mockedInput)
+    })
+
+    expect(input).toHaveValue(mockedInput)
   },
 }

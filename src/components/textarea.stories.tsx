@@ -1,84 +1,78 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { fn } from 'storybook/test'
+
+import { Button } from './button'
+import { Label } from './label'
 import { Textarea } from './textarea'
 
+/**
+ * Displays a form textarea or a component that looks like a textarea.
+ */
 const meta = {
   title: 'Components/Textarea',
   component: Textarea,
-  parameters: {
-    layout: 'centered',
-  },
   tags: ['autodocs'],
-  argTypes: {
-    placeholder: {
-      control: 'text',
-    },
-    rows: {
-      control: 'number',
-    },
-    disabled: {
-      control: 'boolean',
-    },
-    className: {
-      table: {
-        disable: true,
-      },
-    },
-    onChange: {
-      table: {
-        disable: true,
-      },
-    },
-  },
+  argTypes: {},
   args: {
-    placeholder: 'Share your feedback…',
-    rows: 4,
-    className: 'w-80',
-    onChange: fn(),
+    placeholder: 'Type your message here.',
+    disabled: false,
   },
 } satisfies Meta<typeof Textarea>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** Default textarea for short, free-form user feedback. */
+/**
+ * The default form of the textarea.
+ */
 export const Default: Story = {}
 
-/** Pre-filled draft state for edit flows like saved comments or notes. */
-export const DraftResponse: Story = {
-  args: {
-    defaultValue:
-      'The checkout flow is smooth overall, but shipping estimates appear late in the process. Surfacing them earlier would reduce confusion.',
-  },
-}
-
-/** Disabled textarea for read-only states while data is loading or locked. */
+/**
+ * Use the `disabled` prop to disable the textarea.
+ */
 export const Disabled: Story = {
   args: {
     disabled: true,
-    defaultValue:
-      'Your team is currently in read-only mode while account settings are being updated.',
   },
 }
 
-/** Composed feedback form field with label, help text, and validation message. */
-export const FeedbackFieldWithValidation: Story = {
+/**
+ * Use the `Label` component to includes a clear, descriptive label above or
+ * alongside the text area to guide users.
+ */
+export const WithLabel: Story = {
   render: (args) => (
-    <div className="grid w-80 gap-2">
-      <label className="text-sm font-medium" htmlFor="feedback-field">
-        Feedback
-      </label>
-      <Textarea {...args} id="feedback-field" aria-describedby="feedback-help feedback-error" />
-      <p className="text-xs text-muted-foreground" id="feedback-help">
-        Include specific details so the team can reproduce the issue.
-      </p>
-      <p className="text-xs text-destructive" id="feedback-error">
-        Feedback must be at least 20 characters.
-      </p>
+    <div className="grid w-full gap-1.5">
+      <Label htmlFor="message">Your message</Label>
+      <Textarea {...args} id="message" />
     </div>
   ),
-  args: {
-    'aria-invalid': true,
-    'defaultValue': 'Needs work',
-  },
+}
+
+/**
+ * Use a text element below the text area to provide additional instructions
+ * or information to users.
+ */
+export const WithText: Story = {
+  render: (args) => (
+    <div className="grid w-full gap-1.5">
+      <Label htmlFor="message-2">Your Message</Label>
+      <Textarea {...args} id="message-2" />
+      <p className="text-slate-500 text-sm">Your message will be copied to the support team.</p>
+    </div>
+  ),
+}
+
+/**
+ * Use the `Button` component to indicate that the text area can be submitted
+ * or used to trigger an action.
+ */
+export const WithButton: Story = {
+  render: (args) => (
+    <div className="grid w-full gap-2">
+      <Textarea {...args} />
+      <Button type="submit">Send Message</Button>
+    </div>
+  ),
 }

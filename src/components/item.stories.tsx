@@ -1,14 +1,29 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { fn } from 'storybook/test'
-import { Archive, Bell, CalendarClock, CheckCircle2, MoreHorizontal, Star } from 'lucide-react'
+import {
+  BadgeCheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  Plus,
+  PlusIcon,
+  ShieldAlertIcon,
+} from 'lucide-react'
+// import Image from 'next/image'
+import * as React from 'react'
 
+import { Avatar, AvatarFallback, AvatarImage } from './avatar'
 import { Button } from './button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './dropdown-menu'
 import {
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
-  ItemFooter,
   ItemGroup,
   ItemHeader,
   ItemMedia,
@@ -16,16 +31,12 @@ import {
   ItemTitle,
 } from './item'
 
-const onOpenClick = fn()
-const onArchiveClick = fn()
-const onSnoozeClick = fn()
-
-const meta = {
+/**
+ * A versatile component that you can use to display any content.
+ */
+const meta: Meta<typeof Item> = {
   title: 'Components/Item',
   component: Item,
-  parameters: {
-    layout: 'padded',
-  },
   tags: ['autodocs'],
   argTypes: {
     variant: {
@@ -34,146 +45,441 @@ const meta = {
     },
     size: {
       control: 'select',
-      options: ['default', 'sm', 'xs'],
-    },
-    className: {
-      table: {
-        disable: true,
-      },
-    },
-    asChild: {
-      table: {
-        disable: true,
-      },
-    },
-    children: {
-      table: {
-        disable: true,
-      },
+      options: ['default', 'sm'],
     },
   },
+  parameters: {
+    layout: 'centered',
+  },
   args: {
-    variant: 'outline',
+    variant: 'default',
     size: 'default',
   },
 } satisfies Meta<typeof Item>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** A single item row with media, content, and trailing actions. */
+/**
+ * Basic item with title, description, and actions.
+ */
 export const Default: Story = {
   render: (args) => (
-    <Item {...args} className="max-w-xl">
-      <ItemMedia variant="icon">
-        <Bell className="text-muted-foreground" />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>Security alert</ItemTitle>
-        <ItemDescription>
-          New sign-in from Safari on macOS. Review this activity if it was not you.
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        <Button variant="ghost" size="sm" onClick={onOpenClick}>
-          View
-        </Button>
-      </ItemActions>
-    </Item>
-  ),
-}
-
-/** Compact density for constrained layouts such as side panels. */
-export const Compact: Story = {
-  args: {
-    size: 'sm',
-  },
-  render: (args) => (
-    <Item {...args} className="max-w-xl">
-      <ItemMedia variant="icon">
-        <CheckCircle2 className="text-emerald-600" />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>Deploy completed</ItemTitle>
-        <ItemDescription>
-          Production release v2.14.0 finished successfully in 3m 42s.
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        <span className="text-xs text-muted-foreground">2m ago</span>
-      </ItemActions>
-    </Item>
-  ),
-}
-
-/** A realistic inbox-style list using composed item building blocks. */
-export const InboxList: Story = {
-  render: (args) => (
-    <ItemGroup className="max-w-3xl">
-      <Item {...args}>
-        <ItemHeader>
-          <ItemTitle>Design review notes</ItemTitle>
-          <span className="text-xs text-muted-foreground">09:24 AM</span>
-        </ItemHeader>
-        <ItemMedia variant="icon">
-          <Star className="text-amber-500" />
-        </ItemMedia>
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <Item {...args} variant="outline">
         <ItemContent>
-          <ItemDescription>
-            Added comments on spacing, heading hierarchy, and keyboard focus states for the settings
-            page.
-          </ItemDescription>
+          <ItemTitle>Basic Item</ItemTitle>
+          <ItemDescription>A simple item with title and description.</ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Button variant="ghost" size="icon-sm" title="Archive" onClick={onArchiveClick}>
-            <Archive />
-          </Button>
-          <Button variant="ghost" size="icon-sm" title="Snooze" onClick={onSnoozeClick}>
-            <CalendarClock />
+          <Button variant="outline" size="sm">
+            Action
           </Button>
         </ItemActions>
       </Item>
+      <Item variant="outline" size="sm" render={(props) => <a href="#" {...props} />}>
+        <ItemMedia>
+          <BadgeCheckIcon className="size-5" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Your profile has been verified.</ItemTitle>
+        </ItemContent>
+        <ItemActions>
+          <ChevronRightIcon className="size-4" />
+        </ItemActions>
+      </Item>
+    </div>
+  ),
+}
 
-      <ItemSeparator />
+/**
+ * Use the `outline` variant to add a visible border to the item.
+ */
+export const Outline: Story = {
+  render: (args) => (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <Item {...args} variant="outline">
+        <ItemMedia>
+          <Avatar className="size-10">
+            <AvatarImage src="https://github.com/shadcn.png" />
+            <AvatarFallback>CN</AvatarFallback>
+          </Avatar>
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Software Update Available</ItemTitle>
+          <ItemDescription>Version 2.0 is now available for download.</ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Button size="sm" variant="outline">
+            Update
+          </Button>
+        </ItemActions>
+      </Item>
+    </div>
+  ),
+}
 
+/**
+ * Use the `muted` variant to add a subtle background to the item.
+ */
+export const Muted: Story = {
+  render: (args) => (
+    <div className="flex w-full max-w-md flex-col gap-6">
       <Item {...args} variant="muted">
         <ItemMedia variant="icon">
-          <Bell className="text-muted-foreground" />
+          <BadgeCheckIcon />
         </ItemMedia>
         <ItemContent>
-          <ItemTitle>Incident #4821 escalated</ItemTitle>
-          <ItemDescription>
-            Error rates crossed 5% in eu-west-1. Pager duty notified and runbook attached.
-          </ItemDescription>
-        </ItemContent>
-        <ItemFooter>
-          <span className="text-xs text-muted-foreground">Assigned to Platform Team</span>
-          <ItemActions>
-            <Button variant="outline" size="xs" onClick={onArchiveClick}>
-              Archive
-            </Button>
-            <Button size="xs" onClick={onSnoozeClick}>
-              Snooze 1h
-            </Button>
-          </ItemActions>
-        </ItemFooter>
-      </Item>
-
-      <ItemSeparator />
-
-      <Item {...args} size="xs">
-        <ItemContent>
-          <ItemTitle>Weekly planning agenda</ItemTitle>
-          <ItemDescription>
-            Roadmap review, rollout risks, and dependencies for next sprint.
-          </ItemDescription>
+          <ItemTitle>Account Verified</ItemTitle>
+          <ItemDescription>Your account has been successfully verified.</ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Button variant="ghost" size="icon-xs" title="More actions" onClick={onArchiveClick}>
-            <MoreHorizontal />
+          <Button size="sm" variant="ghost">
+            Dismiss
           </Button>
         </ItemActions>
       </Item>
-    </ItemGroup>
+    </div>
   ),
+}
+
+/**
+ * Use the `sm` size for a more compact item layout.
+ */
+export const Small: Story = {
+  render: (args) => (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <ItemGroup>
+        <Item {...args} variant="outline" size="sm">
+          <ItemMedia>
+            <Avatar className="size-8">
+              <AvatarImage src="https://github.com/shadcn.png" />
+              <AvatarFallback>CN</AvatarFallback>
+            </Avatar>
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>New message from shadcn</ItemTitle>
+            <ItemDescription>Hey, how are you doing?</ItemDescription>
+          </ItemContent>
+        </Item>
+        <ItemSeparator />
+        <Item variant="outline" size="sm">
+          <ItemMedia>
+            <Avatar className="size-8">
+              <AvatarImage src="https://github.com/maxleiter.png" />
+              <AvatarFallback>ML</AvatarFallback>
+            </Avatar>
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>New message from maxleiter</ItemTitle>
+            <ItemDescription>Check out this new feature!</ItemDescription>
+          </ItemContent>
+        </Item>
+      </ItemGroup>
+    </div>
+  ),
+}
+
+/**
+ * Item with icon media element.
+ */
+export const WithIcon: Story = {
+  render: (args) => (
+    <div className="flex w-full max-w-lg flex-col gap-6">
+      <Item {...args} variant="outline">
+        <ItemMedia variant="icon">
+          <ShieldAlertIcon />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Security Alert</ItemTitle>
+          <ItemDescription>New login detected from unknown device.</ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Button size="sm" variant="outline">
+            Review
+          </Button>
+        </ItemActions>
+      </Item>
+    </div>
+  ),
+}
+
+/**
+ * Items with avatar media elements.
+ */
+export const WithAvatar: Story = {
+  render: (args) => (
+    <div className="flex w-full max-w-lg flex-col gap-6">
+      <Item {...args} variant="outline">
+        <ItemMedia>
+          <Avatar className="size-10">
+            <AvatarImage src="https://github.com/evilrabbit.png" />
+            <AvatarFallback>ER</AvatarFallback>
+          </Avatar>
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Evil Rabbit</ItemTitle>
+          <ItemDescription>Last seen 5 months ago</ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Button size="icon-sm" variant="outline" className="rounded-full" aria-label="Invite">
+            <Plus />
+          </Button>
+        </ItemActions>
+      </Item>
+      <Item variant="outline">
+        <ItemMedia>
+          <div className="flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background *:data-[slot=avatar]:grayscale">
+            <Avatar className="hidden sm:flex">
+              <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+              <AvatarFallback>CN</AvatarFallback>
+            </Avatar>
+            <Avatar className="hidden sm:flex">
+              <AvatarImage src="https://github.com/maxleiter.png" alt="@maxleiter" />
+              <AvatarFallback>LR</AvatarFallback>
+            </Avatar>
+            <Avatar>
+              <AvatarImage src="https://github.com/evilrabbit.png" alt="@evilrabbit" />
+              <AvatarFallback>ER</AvatarFallback>
+            </Avatar>
+          </div>
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>No Team Members</ItemTitle>
+          <ItemDescription>Invite your team to collaborate on this project.</ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Button size="sm" variant="outline">
+            Invite
+          </Button>
+        </ItemActions>
+      </Item>
+    </div>
+  ),
+}
+
+/**
+ * Items with image media elements for music playlist.
+ */
+export const WithImage: Story = {
+  render: (args) => {
+    const music = [
+      {
+        title: 'Midnight City Lights',
+        artist: 'Neon Dreams',
+        album: 'Electric Nights',
+        duration: '3:45',
+      },
+      {
+        title: 'Coffee Shop Conversations',
+        artist: 'The Morning Brew',
+        album: 'Urban Stories',
+        duration: '4:05',
+      },
+      {
+        title: 'Digital Rain',
+        artist: 'Cyber Symphony',
+        album: 'Binary Beats',
+        duration: '3:30',
+      },
+    ]
+
+    return (
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <ItemGroup className="gap-4">
+          {music.map((song) => (
+            <Item
+              key={song.title}
+              {...args}
+              variant="outline"
+              render={(props) => <a href="#" {...props} />}
+              role="listitem"
+            >
+              <ItemMedia variant="image">
+                <img
+                  src={`https://avatar.vercel.sh/${song.title}`}
+                  alt={song.title}
+                  width={32}
+                  height={32}
+                  className="object-cover grayscale"
+                />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle className="line-clamp-1">
+                  {song.title} - <span className="text-muted-foreground">{song.album}</span>
+                </ItemTitle>
+                <ItemDescription>{song.artist}</ItemDescription>
+              </ItemContent>
+              <ItemContent className="flex-none text-center">
+                <ItemDescription>{song.duration}</ItemDescription>
+              </ItemContent>
+            </Item>
+          ))}
+        </ItemGroup>
+      </div>
+    )
+  },
+}
+
+/**
+ * Grouped items with separators.
+ */
+export const WithGroup: Story = {
+  render: (args) => {
+    const people = [
+      {
+        username: 'shadcn',
+        avatar: 'https://github.com/shadcn.png',
+        email: 'shadcn@vercel.com',
+      },
+      {
+        username: 'maxleiter',
+        avatar: 'https://github.com/maxleiter.png',
+        email: 'maxleiter@vercel.com',
+      },
+      {
+        username: 'evilrabbit',
+        avatar: 'https://github.com/evilrabbit.png',
+        email: 'evilrabbit@vercel.com',
+      },
+    ]
+
+    return (
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <ItemGroup>
+          {people.map((person, index) => (
+            <React.Fragment key={person.username}>
+              <Item {...args}>
+                <ItemMedia>
+                  <Avatar>
+                    <AvatarImage src={person.avatar} className="grayscale" />
+                    <AvatarFallback>{person.username.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                </ItemMedia>
+                <ItemContent className="gap-1">
+                  <ItemTitle>{person.username}</ItemTitle>
+                  <ItemDescription>{person.email}</ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button variant="ghost" size="icon" className="rounded-full">
+                    <PlusIcon />
+                  </Button>
+                </ItemActions>
+              </Item>
+              {index !== people.length - 1 && <ItemSeparator />}
+            </React.Fragment>
+          ))}
+        </ItemGroup>
+      </div>
+    )
+  },
+}
+
+/**
+ * Items with header sections for model cards.
+ */
+export const WithHeader: Story = {
+  render: (args) => {
+    const models = [
+      {
+        name: 'v0-1.5-sm',
+        description: 'Everyday tasks and UI generation.',
+        image:
+          'https://images.unsplash.com/photo-1650804068570-7fb2e3dbf888?q=80&w=640&auto=format&fit=crop',
+        credit: 'Valeria Reverdo on Unsplash',
+      },
+      {
+        name: 'v0-1.5-lg',
+        description: 'Advanced thinking or reasoning.',
+        image:
+          'https://images.unsplash.com/photo-1610280777472-54133d004c8c?q=80&w=640&auto=format&fit=crop',
+        credit: 'Michael Oeser on Unsplash',
+      },
+      {
+        name: 'v0-2.0-mini',
+        description: 'Open Source model for everyone.',
+        image:
+          'https://images.unsplash.com/photo-1602146057681-08560aee8cde?q=80&w=640&auto=format&fit=crop',
+        credit: 'Cherry Laithang on Unsplash',
+      },
+    ]
+
+    return (
+      <div className="flex w-full max-w-xl flex-col gap-6">
+        <ItemGroup className="grid grid-cols-3 gap-4">
+          {models.map((model) => (
+            <Item key={model.name} {...args} variant="outline">
+              <ItemHeader>
+                <img
+                  src={model.image}
+                  alt={model.name}
+                  width={128}
+                  height={128}
+                  className="aspect-square w-full rounded-sm object-cover"
+                />
+              </ItemHeader>
+              <ItemContent>
+                <ItemTitle>{model.name}</ItemTitle>
+                <ItemDescription>{model.description}</ItemDescription>
+              </ItemContent>
+            </Item>
+          ))}
+        </ItemGroup>
+      </div>
+    )
+  },
+}
+
+/**
+ * Items in a dropdown menu.
+ */
+export const WithDropdown: Story = {
+  render: (args) => {
+    const people = [
+      {
+        username: 'shadcn',
+        avatar: 'https://github.com/shadcn.png',
+        email: 'shadcn@vercel.com',
+      },
+      {
+        username: 'maxleiter',
+        avatar: 'https://github.com/maxleiter.png',
+        email: 'maxleiter@vercel.com',
+      },
+      {
+        username: 'evilrabbit',
+        avatar: 'https://github.com/evilrabbit.png',
+        email: 'evilrabbit@vercel.com',
+      },
+    ]
+
+    return (
+      <div className="flex min-h-64 w-full max-w-md flex-col items-center gap-6">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="w-fit" />}>
+            Select <ChevronDownIcon />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-72 [--radius:0.65rem]" align="end">
+            {people.map((person) => (
+              <DropdownMenuItem key={person.username} className="p-0">
+                <Item {...args} size="sm" className="w-full p-2">
+                  <ItemMedia>
+                    <Avatar className="size-8">
+                      <AvatarImage src={person.avatar} className="grayscale" />
+                      <AvatarFallback>{person.username.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                  </ItemMedia>
+                  <ItemContent className="gap-0.5">
+                    <ItemTitle>{person.username}</ItemTitle>
+                    <ItemDescription>{person.email}</ItemDescription>
+                  </ItemContent>
+                </Item>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    )
+  },
 }

@@ -1,73 +1,61 @@
+import { expect, userEvent, waitFor } from 'storybook/test'
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { RadioGroup, RadioGroupItem } from './radio-group'
-import { Label } from './label'
 
+import { Label } from './label'
+import { RadioGroup, RadioGroupItem } from './radio-group'
+
+/**
+ * A set of checkable buttons—known as radio buttons—where no more than one of
+ * the buttons can be checked at a time.
+ */
 const meta = {
   title: 'Components/RadioGroup',
   component: RadioGroup,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
-  argTypes: {
-    disabled: { control: 'boolean' },
+  argTypes: {},
+  args: {
+    defaultValue: 'comfortable',
+    className: 'grid gap-2 grid-cols-[1rem_1fr] items-center',
   },
-  args: { defaultValue: 'option-1' },
+  render: (args) => (
+    <RadioGroup {...args}>
+      <RadioGroupItem value="default" id="r1" />
+      <Label htmlFor="r1">Default</Label>
+      <RadioGroupItem value="comfortable" id="r2" />
+      <Label htmlFor="r2">Comfortable</Label>
+      <RadioGroupItem value="compact" id="r3" />
+      <Label htmlFor="r3">Compact</Label>
+    </RadioGroup>
+  ),
 } satisfies Meta<typeof RadioGroup>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** Default radio group. */
-export const Default: Story = {
-  render: (args) => (
-    <RadioGroup {...args}>
-      <div className="flex items-center gap-2">
-        <RadioGroupItem value="option-1" id="option-1" />
-        <Label htmlFor="option-1">Option 1</Label>
-      </div>
-      <div className="flex items-center gap-2">
-        <RadioGroupItem value="option-2" id="option-2" />
-        <Label htmlFor="option-2">Option 2</Label>
-      </div>
-      <div className="flex items-center gap-2">
-        <RadioGroupItem value="option-3" id="option-3" />
-        <Label htmlFor="option-3">Option 3</Label>
-      </div>
-    </RadioGroup>
-  ),
-}
+/**
+ * The default form of the radio group.
+ */
+export const Default: Story = {}
 
-/** Horizontal layout. */
-export const Horizontal: Story = {
-  render: (args) => (
-    <RadioGroup {...args} className="flex gap-4">
-      <div className="flex items-center gap-2">
-        <RadioGroupItem value="option-1" id="h-option-1" />
-        <Label htmlFor="h-option-1">Small</Label>
-      </div>
-      <div className="flex items-center gap-2">
-        <RadioGroupItem value="option-2" id="h-option-2" />
-        <Label htmlFor="h-option-2">Medium</Label>
-      </div>
-      <div className="flex items-center gap-2">
-        <RadioGroupItem value="option-3" id="h-option-3" />
-        <Label htmlFor="h-option-3">Large</Label>
-      </div>
-    </RadioGroup>
-  ),
-}
+export const ShouldToggleRadio: Story = {
+  name: 'when clicking on a radio button, it should toggle its state',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, step }) => {
+    const radios = await canvas.findAllByRole('radio')
+    expect(radios).toHaveLength(3)
 
-/** Disabled radio group. */
-export const Disabled: Story = {
-  render: (args) => (
-    <RadioGroup {...args} disabled>
-      <div className="flex items-center gap-2">
-        <RadioGroupItem value="option-1" id="d-option-1" />
-        <Label htmlFor="d-option-1">Option 1</Label>
-      </div>
-      <div className="flex items-center gap-2">
-        <RadioGroupItem value="option-2" id="d-option-2" />
-        <Label htmlFor="d-option-2">Option 2</Label>
-      </div>
-    </RadioGroup>
-  ),
+    await step('click the default radio button', async () => {
+      await userEvent.click(radios[0]!)
+      await waitFor(() => expect(radios[0]).toBeChecked())
+      await waitFor(() => expect(radios[1]).not.toBeChecked())
+    })
+
+    await step('click the comfortable radio button', async () => {
+      await userEvent.click(radios[1]!)
+      await waitFor(() => expect(radios[1]).toBeChecked())
+      await waitFor(() => expect(radios[0]).not.toBeChecked())
+    })
+  },
 }

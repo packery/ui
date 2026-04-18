@@ -1,33 +1,36 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
+
 import { Skeleton } from './skeleton'
 
+/**
+ * Use to show a placeholder while content is loading.
+ */
 const meta = {
   title: 'Components/Skeleton',
   component: Skeleton,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
+  argTypes: {},
+  parameters: {
+    layout: 'centered',
+  },
 } satisfies Meta<typeof Skeleton>
 
 export default meta
-type Story = StoryObj<typeof meta>
 
-/** Default skeleton placeholder. */
+type Story = StoryObj<typeof Skeleton>
+
+/**
+ * The default form of the skeleton.
+ */
 export const Default: Story = {
-  args: { className: 'h-4 w-48' },
-}
-
-/** Circle skeleton for avatars. */
-export const Circle: Story = {
-  args: { className: 'size-12 rounded-full' },
-}
-
-/** Card skeleton layout. */
-export const Card: Story = {
-  render: () => (
-    <div className="flex flex-col gap-3">
-      <Skeleton className="h-32 w-64 rounded-lg" />
-      <Skeleton className="h-4 w-48" />
-      <Skeleton className="h-4 w-32" />
+  render: (args) => (
+    <div className="flex items-center space-x-4">
+      <Skeleton {...args} className="h-12 w-12 rounded-full" />
+      <div className="space-y-2">
+        <Skeleton {...args} className="h-4 w-[250px]" />
+        <Skeleton {...args} className="h-4 w-[200px]" />
+      </div>
     </div>
   ),
 }

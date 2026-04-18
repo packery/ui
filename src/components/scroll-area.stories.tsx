@@ -1,104 +1,44 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { ScrollArea, ScrollBar } from './scroll-area'
-import { Separator } from './separator'
 
+import { ScrollArea } from './scroll-area'
+
+/**
+ * Augments native scroll functionality for custom, cross-browser styling.
+ */
 const meta = {
   title: 'Components/ScrollArea',
-  parameters: { layout: 'centered' },
+  component: ScrollArea,
   tags: ['autodocs'],
-} satisfies Meta
+  argTypes: {
+    children: {
+      control: 'text',
+    },
+  },
+  args: {
+    className: 'h-32 w-80 rounded-md border p-4',
+    children:
+      "Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king's pillow, in his soup, even in the royal toilet. The king was furious, but he couldn't seem to stop Jokester. And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn't help but laugh. And once they started laughing, they couldn't stop. The king was so angry that he banished Jokester from the kingdom, but the people still laughed, and they laughed, and they laughed. And they all lived happily ever after.",
+  },
+  parameters: {
+    layout: 'centered',
+  },
+} satisfies Meta<typeof ScrollArea>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-const tags = Array.from({ length: 50 }, (_, i) => `Tag ${i + 1}`)
+/**
+ * The default form of the scroll area.
+ */
+export const Default: Story = {}
 
-/** Vertical scroll area with a fixed height. */
-export const Default: Story = {
-  render: () => (
-    <ScrollArea className="h-72 w-48 rounded-md border">
-      <div className="p-4">
-        <h4 className="mb-4 text-sm font-medium leading-none">Tags</h4>
-        {tags.map((tag) => (
-          <div key={tag}>
-            <div className="text-sm">{tag}</div>
-            <Separator className="my-2" />
-          </div>
-        ))}
-      </div>
-    </ScrollArea>
-  ),
-}
-
-/** Horizontal scroll area — useful for wide content like code or tables. */
-export const Horizontal: Story = {
-  render: () => (
-    <ScrollArea className="w-96 whitespace-nowrap rounded-md border">
-      <div className="flex w-max space-x-4 p-4">
-        {Array.from({ length: 20 }, (_, i) => (
-          <figure key={i} className="shrink-0">
-            <div className="overflow-hidden rounded-md">
-              <div className="h-24 w-24 bg-muted rounded-md flex items-center justify-center text-sm text-muted-foreground">
-                {i + 1}
-              </div>
-            </div>
-            <figcaption className="pt-2 text-xs text-muted-foreground">Item {i + 1}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <ScrollBar orientation="horizontal" />
-    </ScrollArea>
-  ),
-}
-
-/** Both axes scrollable — for large content areas. */
-export const BothAxes: Story = {
-  render: () => (
-    <ScrollArea className="h-72 w-96 rounded-md border">
-      <div className="p-4" style={{ width: 600 }}>
-        <h4 className="mb-4 text-sm font-medium leading-none">Wide content</h4>
-        {Array.from({ length: 30 }, (_, i) => (
-          <div key={i} className="mb-2 text-sm whitespace-nowrap">
-            Row {i + 1}: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
-            tempor.
-          </div>
-        ))}
-      </div>
-      <ScrollBar orientation="horizontal" />
-    </ScrollArea>
-  ),
-}
-
-/** Scroll area used as a sidebar navigation list. */
-export const SidebarNav: Story = {
-  render: () => (
-    <ScrollArea className="h-[400px] w-56 rounded-md border p-2">
-      <div className="space-y-1">
-        {[
-          'Dashboard',
-          'Analytics',
-          'Reports',
-          'Users',
-          'Settings',
-          'Billing',
-          'Integrations',
-          'API Keys',
-          'Webhooks',
-          'Logs',
-          'Audit Trail',
-          'Support',
-          'Documentation',
-          'Changelog',
-          'Status',
-        ].map((item) => (
-          <button
-            key={item}
-            className="w-full rounded-sm px-3 py-2 text-left text-sm hover:bg-muted transition-colors"
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-    </ScrollArea>
-  ),
+/**
+ * Use the `overflowEdgeThreshold` prop to control when edge styles appear.
+ */
+export const WithEdgeThreshold: Story = {
+  args: {
+    overflowEdgeThreshold: 12,
+  },
 }

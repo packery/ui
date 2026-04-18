@@ -26,6 +26,10 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false,
+
+    "paths": {
+      "#/": ["./src/*"],
+    },
   },
   "include": [".", ".storybook/**/*"],
   "exclude": ["dist", "node_modules"],

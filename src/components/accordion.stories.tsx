@@ -1,26 +1,30 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from './accordion'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion'
+
+/**
+ * A vertically stacked set of interactive headings that each reveal a section
+ * of content.
+ */
 const meta = {
   title: 'Components/Accordion',
   component: Accordion,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
   argTypes: {
-    type: {
-      control: 'select',
-      options: ['single', 'multiple'],
+    multiple: {
+      control: 'boolean',
+      description: 'Allow multiple accordion items to be open',
     },
-    collapsible: { control: 'boolean' },
+    disabled: {
+      control: 'boolean',
+    },
   },
-  args: { type: 'single', collapsible: true, className: 'w-96' },
-} satisfies Meta<typeof Accordion>
-
-export default meta
-type Story = StoryObj<typeof meta>
-
-/** Single accordion (one item open at a time). */
-export const Single: Story = {
+  args: {
+    multiple: false,
+    disabled: false,
+  },
   render: (args) => (
     <Accordion {...args}>
       <AccordionItem value="item-1">
@@ -41,24 +45,77 @@ export const Single: Story = {
       </AccordionItem>
     </Accordion>
   ),
+} satisfies Meta<typeof Accordion>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+/**
+ * The default behavior of the accordion allows only one item to be open.
+ */
+export const Default: Story = {}
+
+export const ShouldOnlyOpenOneWhenSingleType: Story = {
+  name: 'when accordions are clicked, should open only one item at a time',
+  args: {
+    multiple: false,
+  },
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const accordions = await canvas.getAllByRole('button')
+    const expandedCount = () =>
+      accordions.filter((trigger) => trigger.getAttribute('aria-expanded') === 'true').length
+
+    // Open the tabs one at a time
+    for (const trigger of accordions) {
+      await userEvent.click(trigger)
+      await waitFor(() => {
+        expect(expandedCount()).toBe(1)
+      })
+    }
+
+    // Close the last opened tab
+    await userEvent.click(accordions[accordions.length - 1])
+    await waitFor(() => {
+      expect(expandedCount()).toBe(0)
+    })
+  },
 }
 
-/** Multiple accordion (multiple items can be open). */
-export const Multiple: Story = {
-  render: () => (
-    <Accordion type="multiple" className="w-96">
-      <AccordionItem value="item-1">
-        <AccordionTrigger>First section</AccordionTrigger>
-        <AccordionContent>Content for the first section.</AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="item-2">
-        <AccordionTrigger>Second section</AccordionTrigger>
-        <AccordionContent>Content for the second section.</AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="item-3">
-        <AccordionTrigger>Third section</AccordionTrigger>
-        <AccordionContent>Content for the third section.</AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  ),
+export const ShouldOpenAllWhenMultipleType: Story = {
+  name: 'when accordions are clicked, should open all items one at a time',
+  args: {
+    multiple: true,
+  },
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const accordions = await canvas.getAllByRole('button')
+    const expandedCount = () =>
+      accordions.filter((trigger) => trigger.getAttribute('aria-expanded') === 'true').length
+
+    // Open all tabs one at a time
+    for (let i = 0; i < accordions.length; i++) {
+      await userEvent.click(accordions[i])
+      await waitFor(() => {
+        expect(expandedCount()).toBe(i + 1)
+      })
+    }
+
+    // Close all tabs one at a time
+    for (let i = accordions.length - 1; i > 0; i--) {
+      await userEvent.click(accordions[i])
+      await waitFor(() => {
+        expect(expandedCount()).toBe(i)
+      })
+    }
+
+    // Close the last opened tab
+    await userEvent.click(accordions[0])
+    await waitFor(() => {
+      expect(expandedCount()).toBe(0)
+    })
+  },
 }

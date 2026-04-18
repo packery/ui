@@ -1,36 +1,60 @@
+import { expect, userEvent } from 'storybook/test'
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
+
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from './carousel'
 
-const meta = {
+/**
+ * A carousel with motion and swipe built using Embla.
+ */
+const meta: Meta<typeof Carousel> = {
   title: 'Components/Carousel',
   component: Carousel,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
-  argTypes: {
-    orientation: {
-      control: 'radio',
-      options: ['horizontal', 'vertical'],
-    },
-  },
+  argTypes: {},
   args: {
-    orientation: 'horizontal',
+    className: 'w-full max-w-xs',
+  },
+  render: (args) => (
+    <Carousel {...args}>
+      <CarouselContent>
+        {Array.from({ length: 5 }).map((_, index) => (
+          <CarouselItem key={index}>
+            <div className="flex aspect-square items-center justify-center rounded border bg-card p-6">
+              <span className="font-semibold text-4xl">{index + 1}</span>
+            </div>
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <CarouselPrevious />
+      <CarouselNext />
+    </Carousel>
+  ),
+  parameters: {
+    layout: 'centered',
   },
 } satisfies Meta<typeof Carousel>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-const slides = ['Slide 1', 'Slide 2', 'Slide 3', 'Slide 4', 'Slide 5']
+/**
+ * The default form of the carousel.
+ */
+export const Default: Story = {}
 
-/** Default horizontal carousel with navigation buttons. */
-export const Default: Story = {
+/**
+ * Use the `basis` utility class to change the size of the carousel.
+ */
+export const Size: Story = {
   render: (args) => (
-    <Carousel {...args} className="w-72">
+    <Carousel {...args} className="mx-12 w-full max-w-xs">
       <CarouselContent>
-        {slides.map((label) => (
-          <CarouselItem key={label}>
-            <div className="flex h-40 items-center justify-center rounded-lg border bg-muted text-sm font-medium">
-              {label}
+        {Array.from({ length: 5 }).map((_, index) => (
+          <CarouselItem key={index} className="basis-1/3">
+            <div className="flex aspect-square items-center justify-center rounded border bg-card p-6">
+              <span className="font-semibold text-4xl">{index + 1}</span>
             </div>
           </CarouselItem>
         ))}
@@ -39,65 +63,33 @@ export const Default: Story = {
       <CarouselNext />
     </Carousel>
   ),
+  args: {
+    className: 'mx-12 w-full max-w-xs',
+  },
 }
 
-/** Multiple items visible at once using basis utility classes. */
-export const MultipleVisible: Story = {
-  render: (args) => (
-    <Carousel {...args} className="w-80">
-      <CarouselContent>
-        {slides.map((label) => (
-          <CarouselItem key={label} className="basis-1/3">
-            <div className="flex h-24 items-center justify-center rounded-lg border bg-muted text-xs font-medium">
-              {label}
-            </div>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
-    </Carousel>
-  ),
-}
+export const ShouldNavigate: Story = {
+  name: 'when clicking next/previous buttons, should navigate through slides',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, step }) => {
+    const slides = await canvas.findAllByRole('group')
+    expect(slides).toHaveLength(5)
+    const nextBtn = await canvas.findByRole('button', { name: /next/i })
+    const prevBtn = await canvas.findByRole('button', {
+      name: /previous/i,
+    })
 
-/** Vertical orientation — items scroll top to bottom. */
-export const Vertical: Story = {
-  args: { orientation: 'vertical' },
-  render: (args) => (
-    <Carousel {...args} className="w-64">
-      <CarouselContent className="h-48">
-        {slides.map((label) => (
-          <CarouselItem key={label}>
-            <div className="flex h-40 items-center justify-center rounded-lg border bg-muted text-sm font-medium">
-              {label}
-            </div>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
-    </Carousel>
-  ),
-}
+    await step('navigate to the last slide', async () => {
+      for (let i = 0; i < slides.length - 1; i++) {
+        await userEvent.click(nextBtn)
+      }
+    })
 
-/** Image-style cards — realistic product/media carousel pattern. */
-export const ImageCards: Story = {
-  render: (args) => (
-    <Carousel {...args} className="w-80">
-      <CarouselContent>
-        {['#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'].map((color, i) => (
-          <CarouselItem key={color}>
-            <div
-              className="flex h-48 items-end rounded-xl p-4 text-white text-sm font-semibold"
-              style={{ backgroundColor: color }}
-            >
-              Card {i + 1}
-            </div>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
-    </Carousel>
-  ),
+    await step('navigate back to the first slide', async () => {
+      for (let i = slides.length - 1; i > 0; i--) {
+        await userEvent.click(prevBtn)
+      }
+    })
+  },
 }
+//

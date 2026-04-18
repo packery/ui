@@ -1,282 +1,100 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { fn } from 'storybook/test'
-import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  Bold,
-  Italic,
-  Laptop,
-  Smartphone,
-  Tablet,
-  Underline,
-} from 'lucide-react'
+import { Bold, Italic, Underline } from 'lucide-react'
 
 import { ToggleGroup, ToggleGroupItem } from './toggle-group'
 
+/**
+ * A set of two-state buttons that can be toggled on or off.
+ */
 const meta = {
   title: 'Components/ToggleGroup',
   component: ToggleGroup,
-  parameters: {
-    layout: 'centered',
-  },
   tags: ['autodocs'],
   argTypes: {
-    type: {
-      control: 'select',
-      options: ['single', 'multiple'],
-    },
-    variant: {
-      control: 'select',
-      options: ['default', 'outline'],
-    },
-    size: {
-      control: 'select',
-      options: ['default', 'sm', 'lg'],
-    },
-    orientation: {
-      control: 'inline-radio',
-      options: ['horizontal', 'vertical'],
-    },
-    spacing: {
-      control: {
-        type: 'range',
-        min: 0,
-        max: 3,
-        step: 1,
-      },
-    },
-    defaultValue: {
-      control: false,
-    },
-    value: {
-      control: false,
-    },
-    children: {
-      table: { disable: true },
-    },
-    className: {
-      table: { disable: true },
-    },
-    asChild: {
-      table: { disable: true },
-    },
-    onValueChange: {
-      control: false,
-    },
-    rovingFocus: {
-      table: { disable: true },
-    },
-    dir: {
-      table: { disable: true },
-    },
-    loop: {
-      table: { disable: true },
+    multiple: {
+      options: [true, false],
+      control: { type: 'radio' },
     },
   },
   args: {
-    type: 'single',
-    variant: 'outline',
+    variant: 'default',
     size: 'default',
-    orientation: 'horizontal',
-    spacing: 0,
-    onValueChange: fn(),
+    multiple: true,
+    disabled: false,
+  },
+  render: (args) => (
+    <ToggleGroup {...args}>
+      <ToggleGroupItem value="bold" aria-label="Toggle bold">
+        <Bold className="h-4 w-4" />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="italic" aria-label="Toggle italic">
+        <Italic className="h-4 w-4" />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="underline" aria-label="Toggle underline">
+        <Underline className="h-4 w-4" />
+      </ToggleGroupItem>
+    </ToggleGroup>
+  ),
+  parameters: {
+    layout: 'centered',
   },
 } satisfies Meta<typeof ToggleGroup>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
 /**
- * Use a single-select toggle group for mutually exclusive choices, such as text
- * emphasis styles where only one option should be active at a time.
+ * The default form of the toggle group.
  */
-export const SingleSelection: Story = {
+export const Default: Story = {}
+
+/**
+ * Use the `outline` variant to emphasizing the individuality of each button
+ * while keeping them visually cohesive.
+ */
+export const Outline: Story = {
   args: {
-    type: 'single',
-    defaultValue: 'bold',
+    variant: 'outline',
   },
-  render: (args) => (
-    <ToggleGroup aria-label="Text emphasis" {...args}>
-      <ToggleGroupItem value="bold" aria-label="Bold">
-        <Bold className="size-4" />
-        Bold
-      </ToggleGroupItem>
-      <ToggleGroupItem value="italic" aria-label="Italic">
-        <Italic className="size-4" />
-        Italic
-      </ToggleGroupItem>
-      <ToggleGroupItem value="underline" aria-label="Underline">
-        <Underline className="size-4" />
-        Underline
-      </ToggleGroupItem>
-    </ToggleGroup>
-  ),
 }
 
 /**
- * Use multiple mode when users can enable several options at once.
+ * Use the `single` type to create exclusive selection within the button
+ * group, allowing only one button to be active at a time.
  */
-export const MultipleSelection: Story = {
+export const Single: Story = {
   args: {
-    type: 'multiple',
-    defaultValue: ['bold', 'italic'],
-    onValueChange: fn(),
+    multiple: false,
   },
-  render: (args) => (
-    <ToggleGroup aria-label="Text styles" {...args}>
-      <ToggleGroupItem value="bold" aria-label="Bold">
-        <Bold className="size-4" />
-        Bold
-      </ToggleGroupItem>
-      <ToggleGroupItem value="italic" aria-label="Italic">
-        <Italic className="size-4" />
-        Italic
-      </ToggleGroupItem>
-      <ToggleGroupItem value="underline" aria-label="Underline">
-        <Underline className="size-4" />
-        Underline
-      </ToggleGroupItem>
-    </ToggleGroup>
-  ),
 }
 
 /**
- * Add spacing or vertical orientation when grouped controls need clearer
- * separation or stack in constrained side panels.
+ * Use the `sm` size for a compact version of the button group, featuring
+ * smaller buttons for spaces with limited real estate.
  */
-export const SpacingAndOrientation: Story = {
+export const Small: Story = {
   args: {
-    type: 'single',
-    orientation: 'vertical',
-    spacing: 2,
-    defaultValue: 'left',
+    size: 'sm',
   },
-  render: (args) => (
-    <ToggleGroup aria-label="Text alignment" {...args}>
-      <ToggleGroupItem value="left" aria-label="Align left">
-        <AlignLeft className="size-4" />
-        Left
-      </ToggleGroupItem>
-      <ToggleGroupItem value="center" aria-label="Align center">
-        <AlignCenter className="size-4" />
-        Center
-      </ToggleGroupItem>
-      <ToggleGroupItem value="right" aria-label="Align right">
-        <AlignRight className="size-4" />
-        Right
-      </ToggleGroupItem>
-    </ToggleGroup>
-  ),
 }
 
 /**
- * Disable unavailable options to communicate temporary or role-based
- * restrictions without removing the control.
+ * Use the `lg` size for a more prominent version of the button group, featuring
+ * larger buttons for emphasis.
  */
-export const WithDisabledItem: Story = {
+export const Large: Story = {
   args: {
-    type: 'single',
-    defaultValue: 'center',
+    size: 'lg',
   },
-  render: (args) => (
-    <ToggleGroup aria-label="Column alignment" {...args}>
-      <ToggleGroupItem value="left" aria-label="Align left">
-        <AlignLeft className="size-4" />
-        Left
-      </ToggleGroupItem>
-      <ToggleGroupItem value="center" aria-label="Align center">
-        <AlignCenter className="size-4" />
-        Center
-      </ToggleGroupItem>
-      <ToggleGroupItem value="right" aria-label="Align right" disabled>
-        <AlignRight className="size-4" />
-        Right (Pro)
-      </ToggleGroupItem>
-    </ToggleGroup>
-  ),
 }
 
 /**
- * Compose a realistic rich-text toolbar section where users toggle formatting
- * and alignment controls while authoring content.
+ * Add the `disabled` prop to a button to prevent interactions.
  */
-export const FormattingToolbar: Story = {
-  render: () => (
-    <div className="w-[560px] rounded-md border p-3">
-      <div className="mb-3 text-sm font-medium">Compose message</div>
-      <div className="flex flex-wrap items-center gap-3">
-        <ToggleGroup
-          type="multiple"
-          variant="outline"
-          size="sm"
-          spacing={0}
-          defaultValue={['bold', 'underline']}
-          onValueChange={fn()}
-          aria-label="Text formatting"
-        >
-          <ToggleGroupItem value="bold" aria-label="Bold">
-            <Bold className="size-4" />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="italic" aria-label="Italic">
-            <Italic className="size-4" />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="underline" aria-label="Underline">
-            <Underline className="size-4" />
-          </ToggleGroupItem>
-        </ToggleGroup>
-
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          spacing={0}
-          defaultValue="left"
-          onValueChange={fn()}
-          aria-label="Text alignment"
-        >
-          <ToggleGroupItem value="left" aria-label="Align left">
-            <AlignLeft className="size-4" />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="center" aria-label="Align center">
-            <AlignCenter className="size-4" />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="right" aria-label="Align right">
-            <AlignRight className="size-4" />
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
-    </div>
-  ),
-}
-
-/**
- * Use multi-select chips for practical filters where users can combine
- * categories without leaving context.
- */
-export const FilterChips: Story = {
-  render: () => (
-    <ToggleGroup
-      type="multiple"
-      variant="outline"
-      size="sm"
-      spacing={1}
-      defaultValue={['desktop', 'tablet']}
-      onValueChange={fn()}
-      aria-label="Device filters"
-    >
-      <ToggleGroupItem value="desktop" aria-label="Desktop devices">
-        <Laptop className="size-4" />
-        Desktop
-      </ToggleGroupItem>
-      <ToggleGroupItem value="tablet" aria-label="Tablet devices">
-        <Tablet className="size-4" />
-        Tablet
-      </ToggleGroupItem>
-      <ToggleGroupItem value="mobile" aria-label="Mobile devices" disabled>
-        <Smartphone className="size-4" />
-        Mobile
-      </ToggleGroupItem>
-    </ToggleGroup>
-  ),
+export const Disabled: Story = {
+  args: {
+    disabled: true,
+  },
 }

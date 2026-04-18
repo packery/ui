@@ -1,4 +1,6 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
+
 import {
   Drawer,
   DrawerClose,
@@ -8,131 +10,98 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from '#/components/drawer'
-import { Button } from '#/components/button'
-import { Input } from '#/components/input'
-import { Label } from '#/components/label'
+} from './drawer'
+import { expect, fn, userEvent, within } from 'storybook/test'
 
+/**
+ * A drawer component for React.
+ */
 const meta = {
   title: 'Components/Drawer',
   component: Drawer,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
+  args: {
+    onOpenChange: fn(),
+    onClose: fn(),
+    onAnimationEnd: fn(),
+  },
+  render: (args) => (
+    <Drawer {...args}>
+      <DrawerTrigger>Open</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Are you sure absolutely sure?</DrawerTitle>
+          <DrawerDescription>This action cannot be undone.</DrawerDescription>
+        </DrawerHeader>
+        <DrawerFooter>
+          <DrawerClose className="rounded bg-primary px-4 py-2 text-primary-foreground">
+            Submit
+          </DrawerClose>
+          <DrawerClose className="hover:underline">Cancel</DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  ),
+  parameters: {
+    layout: 'centered',
+  },
 } satisfies Meta<typeof Drawer>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** Default drawer slides up from the bottom. */
-export const Default: Story = {
-  render: () => (
-    <Drawer>
-      <DrawerTrigger asChild>
-        <Button variant="outline">Open Drawer</Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>Edit Profile</DrawerTitle>
-          <DrawerDescription>Make changes to your profile here.</DrawerDescription>
-        </DrawerHeader>
-        <div className="px-4 pb-4 grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="drawer-name">Name</Label>
-            <Input id="drawer-name" defaultValue="Daniel" />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="drawer-email">Email</Label>
-            <Input id="drawer-email" type="email" defaultValue="daniel@example.com" />
-          </div>
-        </div>
-        <DrawerFooter>
-          <Button>Save changes</Button>
-          <DrawerClose asChild>
-            <Button variant="outline">Cancel</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  ),
+/**
+ * The default form of the drawer.
+ */
+export const Default: Story = {}
+
+export const ShouldOpenCloseWithSubmit: Story = {
+  name: 'when clicking Submit button, should close the drawer',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ args, canvasElement, step }) => {
+    const canvasBody = within(canvasElement.ownerDocument.body)
+
+    await step('Open the drawer', async () => {
+      await userEvent.click(await canvasBody.findByRole('button', { name: /open/i }))
+      await expect(args.onOpenChange).toHaveBeenCalled()
+
+      const dialog = await canvasBody.findByRole('dialog')
+      expect(dialog).toBeInTheDocument()
+      expect(dialog).toHaveAttribute('data-state', 'open')
+    })
+
+    await step('Close the drawer', async () => {
+      await userEvent.click(await canvasBody.findByRole('button', { name: /submit/i }), {
+        delay: 100,
+      })
+      await expect(args.onClose).toHaveBeenCalled()
+      expect(await canvasBody.findByRole('dialog')).toHaveAttribute('data-state', 'closed')
+    })
+  },
 }
 
-/** Drawer sliding in from the right side. */
-export const FromRight: Story = {
-  render: () => (
-    <Drawer direction="right">
-      <DrawerTrigger asChild>
-        <Button variant="outline">Open Right Drawer</Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>Notifications</DrawerTitle>
-          <DrawerDescription>Your recent activity.</DrawerDescription>
-        </DrawerHeader>
-        <div className="px-4 pb-4 space-y-3">
-          {['New comment on your post', 'You have a new follower', 'Your export is ready'].map(
-            (msg) => (
-              <div key={msg} className="rounded-md border p-3 text-sm">
-                {msg}
-              </div>
-            ),
-          )}
-        </div>
-        <DrawerFooter>
-          <DrawerClose asChild>
-            <Button variant="outline">Close</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  ),
-}
+export const ShouldOpenCloseWithCancel: Story = {
+  name: 'when clicking Cancel button, should close the drawer',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ args, canvasElement, step }) => {
+    const canvasBody = within(canvasElement.ownerDocument.body)
 
-/** Drawer sliding in from the top. */
-export const FromTop: Story = {
-  render: () => (
-    <Drawer direction="top">
-      <DrawerTrigger asChild>
-        <Button variant="outline">Open Top Drawer</Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>Announcement</DrawerTitle>
-          <DrawerDescription>Important system message.</DrawerDescription>
-        </DrawerHeader>
-        <p className="px-4 pb-4 text-sm text-muted-foreground">
-          Scheduled maintenance on Sunday, April 20 from 2–4 AM UTC.
-        </p>
-        <DrawerFooter>
-          <DrawerClose asChild>
-            <Button variant="outline">Dismiss</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  ),
-}
+    await step('Open the drawer', async () => {
+      await userEvent.click(await canvasBody.findByRole('button', { name: /open/i }))
+      await expect(args.onOpenChange).toHaveBeenCalled()
 
-/** Confirmation drawer with a destructive action. */
-export const Destructive: Story = {
-  render: () => (
-    <Drawer>
-      <DrawerTrigger asChild>
-        <Button variant="destructive">Delete Item</Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>Delete this item?</DrawerTitle>
-          <DrawerDescription>
-            This action cannot be undone. The item will be permanently removed.
-          </DrawerDescription>
-        </DrawerHeader>
-        <DrawerFooter>
-          <Button variant="destructive">Delete</Button>
-          <DrawerClose asChild>
-            <Button variant="outline">Cancel</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  ),
+      const dialog = await canvasBody.findByRole('dialog')
+      expect(dialog).toBeInTheDocument()
+      expect(dialog).toHaveAttribute('data-state', 'open')
+    })
+
+    await step('Close the drawer', async () => {
+      await userEvent.click(await canvasBody.findByRole('button', { name: /cancel/i }), {
+        delay: 100,
+      })
+      await expect(args.onClose).toHaveBeenCalled()
+      expect(await canvasBody.findByRole('dialog')).toHaveAttribute('data-state', 'closed')
+    })
+  },
 }

@@ -1,7 +1,34 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { Search, Send } from 'lucide-react'
-import { fn } from 'storybook/test'
+import {
+  Check,
+  CheckIcon,
+  ChevronDownIcon,
+  Code,
+  Copy,
+  CornerDownLeft,
+  CreditCardIcon,
+  HelpCircle,
+  Info,
+  InfoIcon,
+  Link2Icon,
+  LoaderIcon,
+  MailIcon,
+  MoreHorizontal,
+  RefreshCcw,
+  SearchIcon,
+  Star,
+  StarIcon,
+} from 'lucide-react'
+import * as React from 'react'
 
+import { ButtonGroup, ButtonGroupText } from './button-group'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './dropdown-menu'
 import {
   InputGroup,
   InputGroupAddon,
@@ -10,174 +37,418 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from './input-group'
+import { Label } from './label'
+import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import { Spinner } from './spinner'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'
 
-const meta = {
-  title: 'Components/Input Group',
+/**
+ * Display additional information or actions to an input or textarea.
+ */
+const meta: Meta<typeof InputGroup> = {
+  title: 'Components/InputGroup',
   component: InputGroup,
+  tags: ['autodocs'],
   parameters: {
     layout: 'centered',
-  },
-  tags: ['autodocs'],
-  argTypes: {
-    'data-disabled': {
-      control: 'boolean',
-    },
-    'className': {
-      table: { disable: true },
-    },
-    'children': {
-      table: { disable: true },
-    },
-    'role': {
-      table: { disable: true },
-    },
-    'style': {
-      table: { disable: true },
-    },
-  },
-  args: {
-    'className': 'w-[32rem]',
-    'data-disabled': false,
   },
 } satisfies Meta<typeof InputGroup>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** URL input composed with inline prefix and suffix actions. */
-export const UrlWithActions: Story = {
+/**
+ * Input groups with icon addons for visual enhancement.
+ */
+export const WithIcons: Story = {
   render: (args) => (
-    <InputGroup {...args}>
-      <InputGroupAddon align="inline-start">
-        <InputGroupText>https://</InputGroupText>
-      </InputGroupAddon>
-      <InputGroupInput
-        aria-label="Website URL"
-        placeholder="acme.com/docs"
-        defaultValue="packery.dev/docs"
-      />
-      <InputGroupAddon align="inline-end">
-        <InputGroupButton variant="ghost" size="xs" onClick={fn()}>
-          Paste
-        </InputGroupButton>
-        <InputGroupButton variant="ghost" size="xs" onClick={fn()}>
-          Open
-        </InputGroupButton>
-      </InputGroupAddon>
-    </InputGroup>
+    <div className="grid w-full max-w-sm gap-6">
+      <InputGroup {...args}>
+        <InputGroupInput placeholder="Search..." />
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup {...args}>
+        <InputGroupInput type="email" placeholder="Enter your email" />
+        <InputGroupAddon>
+          <MailIcon />
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup {...args}>
+        <InputGroupInput placeholder="Card number" />
+        <InputGroupAddon>
+          <CreditCardIcon />
+        </InputGroupAddon>
+        <InputGroupAddon align="inline-end">
+          <CheckIcon />
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup {...args}>
+        <InputGroupInput placeholder="Card number" />
+        <InputGroupAddon align="inline-end">
+          <StarIcon />
+          <InfoIcon />
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
   ),
 }
 
-/** Search and filter row with deterministic values for list management. */
-export const SearchFilterRow: Story = {
+/**
+ * Display additional text information alongside inputs.
+ */
+export const WithText: Story = {
   render: (args) => (
-    <div className="grid w-[36rem] gap-2">
+    <div className="grid w-full max-w-sm gap-6">
       <InputGroup {...args}>
-        <InputGroupAddon align="inline-start">
-          <InputGroupText>
-            <Search className="size-4" />
+        <InputGroupAddon>
+          <InputGroupText>$</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput placeholder="0.00" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>USD</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup {...args}>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput placeholder="example.com" className="!pl-0.5" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>.com</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup {...args}>
+        <InputGroupInput placeholder="Enter your username" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>@company.com</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup {...args}>
+        <InputGroupTextarea placeholder="Enter your message" />
+        <InputGroupAddon align="block-end">
+          <InputGroupText className="text-muted-foreground text-xs">
+            120 characters left
           </InputGroupText>
         </InputGroupAddon>
-        <InputGroupInput
-          aria-label="Search invoices"
-          type="search"
-          placeholder="Search invoices..."
-        />
-        <InputGroupAddon align="inline-end">
-          <InputGroupButton variant="ghost" size="xs" onClick={fn()}>
-            Status: Open
-          </InputGroupButton>
-          <InputGroupButton variant="outline" size="xs" onClick={fn()}>
-            Apply
-          </InputGroupButton>
-        </InputGroupAddon>
       </InputGroup>
-      <p className="text-xs text-muted-foreground">
-        Showing 24 results updated in the last 30 days.
-      </p>
     </div>
   ),
 }
 
-/** Invalid state with assistive text and explicit error wiring. */
-export const Invalid: Story = {
-  render: (args) => (
-    <div className="grid w-[32rem] gap-1.5">
-      <label className="text-sm font-medium" htmlFor="invite-email">
-        Invite teammate
-      </label>
-      <InputGroup {...args}>
-        <InputGroupAddon align="inline-start">
-          <InputGroupText>@</InputGroupText>
-        </InputGroupAddon>
-        <InputGroupInput
-          id="invite-email"
-          type="email"
-          defaultValue="name@"
-          aria-invalid={true}
-          aria-describedby="invite-email-error"
-          placeholder="you@company.com"
-        />
-        <InputGroupAddon align="inline-end">
-          <InputGroupButton variant="destructive" size="xs" onClick={fn()}>
-            Send invite
-          </InputGroupButton>
-        </InputGroupAddon>
-      </InputGroup>
-      <p id="invite-email-error" className="text-xs text-destructive">
-        Enter a valid work email before sending the invitation.
-      </p>
-    </div>
-  ),
-}
+/**
+ * Add buttons to perform actions within the input group.
+ */
+export const WithButtons: Story = {
+  render: (args) => {
+    const [isCopied, setIsCopied] = React.useState(false)
+    const [isFavorite, setIsFavorite] = React.useState(false)
 
-/** Disabled state for read-only workflows and locked actions. */
-export const Disabled: Story = {
-  render: (args) => (
-    <InputGroup {...args} data-disabled="true">
-      <InputGroupAddon align="inline-start">
-        <InputGroupText>https://</InputGroupText>
-      </InputGroupAddon>
-      <InputGroupInput aria-label="Locked URL" disabled defaultValue="packery.dev/billing" />
-      <InputGroupAddon align="inline-end">
-        <InputGroupButton variant="ghost" size="xs" disabled onClick={fn()}>
-          Copy
-        </InputGroupButton>
-      </InputGroupAddon>
-    </InputGroup>
-  ),
-}
+    const copyToClipboard = (text: string) => {
+      navigator.clipboard.writeText(text)
+      setIsCopied(true)
+      setTimeout(() => setIsCopied(false), 2000)
+    }
 
-/** Message composer using textarea with top context and bottom actions. */
-export const MessageComposer: Story = {
-  render: (args) => (
-    <div className="grid w-[36rem] gap-2">
-      <InputGroup {...args} className="w-full">
-        <InputGroupAddon align="block-start" className="border-b">
-          <InputGroupText>Reply in #support-inbox</InputGroupText>
-        </InputGroupAddon>
-        <InputGroupTextarea
-          aria-label="Message"
-          rows={4}
-          placeholder="Write a clear update for the customer..."
-          defaultValue="Hi Maya, we have reproduced the issue and a fix is scheduled for today at 16:00 UTC."
-        />
-        <InputGroupAddon align="block-end" className="border-t justify-between">
-          <InputGroupText>Use @name to mention teammates.</InputGroupText>
-          <div className="flex items-center gap-1">
-            <InputGroupButton variant="ghost" size="xs" onClick={fn()}>
-              Save draft
+    return (
+      <div className="grid w-full max-w-sm gap-6">
+        <InputGroup {...args}>
+          <InputGroupInput placeholder="https://x.com/shadcn" readOnly />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              aria-label="Copy"
+              title="Copy"
+              size="icon-xs"
+              nativeButton
+              onClick={() => {
+                copyToClipboard('https://x.com/shadcn')
+              }}
+            >
+              {isCopied ? <Check /> : <Copy />}
             </InputGroupButton>
-            <InputGroupButton variant="default" size="xs" onClick={fn()}>
-              <Send className="size-3.5" />
-              Send
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup className="[--radius:9999px]">
+          <Popover>
+            <InputGroupAddon>
+              <PopoverTrigger
+                nativeButton
+                render={<InputGroupButton variant="secondary" size="icon-xs" nativeButton />}
+              >
+                <Info />
+              </PopoverTrigger>
+            </InputGroupAddon>
+            <PopoverContent align="start" className="flex flex-col gap-1 rounded-xl text-sm">
+              <p className="font-medium">Your connection is not secure.</p>
+              <p>You should not enter any sensitive information on this site.</p>
+            </PopoverContent>
+          </Popover>
+          <InputGroupAddon className="pl-1.5 text-muted-foreground">https://</InputGroupAddon>
+          <InputGroupInput id="input-secure-19" />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              onClick={() => setIsFavorite(!isFavorite)}
+              size="icon-xs"
+              nativeButton
+            >
+              <Star
+                data-favorite={isFavorite}
+                className="data-[favorite=true]:fill-blue-600 data-[favorite=true]:stroke-blue-600"
+              />
             </InputGroupButton>
-          </div>
-        </InputGroupAddon>
-      </InputGroup>
-    </div>
-  ),
-  args: {
-    className: 'h-auto',
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup {...args}>
+          <InputGroupInput placeholder="Type to search..." />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton variant="secondary" nativeButton>
+              Search
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </div>
+    )
   },
+}
+
+/**
+ * Add tooltips to provide additional context or help.
+ */
+export const WithTooltips: Story = {
+  render: (args) => (
+    <div className="grid w-full max-w-sm gap-4">
+      <TooltipProvider>
+        <InputGroup {...args}>
+          <InputGroupInput placeholder="Enter password" type="password" />
+          <InputGroupAddon align="inline-end">
+            <Tooltip>
+              <InputGroupButton
+                render={<TooltipTrigger />}
+                variant="ghost"
+                aria-label="Info"
+                size="icon-xs"
+              >
+                <InfoIcon />
+              </InputGroupButton>
+              <TooltipContent>
+                <p>Password must be at least 8 characters</p>
+              </TooltipContent>
+            </Tooltip>
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup {...args}>
+          <InputGroupInput placeholder="Your email address" />
+          <InputGroupAddon align="inline-end">
+            <Tooltip>
+              <InputGroupButton
+                render={<TooltipTrigger />}
+                variant="ghost"
+                aria-label="Help"
+                size="icon-xs"
+              >
+                <HelpCircle />
+              </InputGroupButton>
+              <TooltipContent>
+                <p>We'll use this to send you notifications</p>
+              </TooltipContent>
+            </Tooltip>
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup {...args}>
+          <InputGroupInput placeholder="Enter API key" />
+          <Tooltip>
+            <TooltipTrigger render={<InputGroupAddon />}>
+              <InputGroupButton variant="ghost" aria-label="Help" size="icon-xs">
+                <HelpCircle />
+              </InputGroupButton>
+            </TooltipTrigger>
+            <TooltipContent side="left">
+              <p>Click for help with API keys</p>
+            </TooltipContent>
+          </Tooltip>
+        </InputGroup>
+      </TooltipProvider>
+    </div>
+  ),
+}
+
+/**
+ * Input groups also work with textarea components.
+ */
+export const WithTextarea: Story = {
+  render: (args) => {
+    return (
+      <div className="grid w-full max-w-md gap-4">
+        <InputGroup {...args}>
+          <InputGroupTextarea
+            id="textarea-code-32"
+            placeholder="console.log('Hello, world!');"
+            className="min-h-[200px]"
+          />
+          <InputGroupAddon align="block-end" className="border-t">
+            <InputGroupText>Line 1, Column 1</InputGroupText>
+            <InputGroupButton size="sm" className="ml-auto" variant="default">
+              Run <CornerDownLeft />
+            </InputGroupButton>
+          </InputGroupAddon>
+          <InputGroupAddon align="block-start" className="border-b">
+            <InputGroupText className="font-medium font-mono">
+              <Code />
+              script.js
+            </InputGroupText>
+            <InputGroupButton className="ml-auto" size="icon-xs">
+              <RefreshCcw />
+            </InputGroupButton>
+            <InputGroupButton variant="ghost" size="icon-xs">
+              <Copy />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </div>
+    )
+  },
+}
+
+/**
+ * Show loading indicators while processing input.
+ */
+export const WithSpinner: Story = {
+  render: (args) => (
+    <div className="grid w-full max-w-sm gap-4">
+      <InputGroup {...args} data-disabled>
+        <InputGroupInput placeholder="Searching..." disabled />
+        <InputGroupAddon align="inline-end">
+          <Spinner />
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup data-disabled>
+        <InputGroupInput placeholder="Processing..." disabled />
+        <InputGroupAddon>
+          <Spinner />
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup data-disabled>
+        <InputGroupInput placeholder="Saving changes..." disabled />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>Saving...</InputGroupText>
+          <Spinner />
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup data-disabled>
+        <InputGroupInput placeholder="Refreshing data..." disabled />
+        <InputGroupAddon>
+          <LoaderIcon className="animate-spin" />
+        </InputGroupAddon>
+        <InputGroupAddon align="inline-end">
+          <InputGroupText className="text-muted-foreground">Please wait...</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+}
+
+/**
+ * Add labels within input groups to improve accessibility.
+ */
+export const WithLabels: Story = {
+  render: (args) => (
+    <div className="grid w-full max-w-sm gap-4">
+      <TooltipProvider>
+        <InputGroup {...args}>
+          <InputGroupInput id="email" placeholder="shadcn" />
+          <InputGroupAddon>
+            <Label htmlFor="email">@</Label>
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup {...args}>
+          <InputGroupInput id="email-2" placeholder="shadcn@vercel.com" />
+          <InputGroupAddon align="block-start">
+            <Label htmlFor="email-2" className="text-foreground">
+              Email
+            </Label>
+            <Tooltip>
+              <InputGroupButton
+                render={<TooltipTrigger />}
+                variant="ghost"
+                aria-label="Help"
+                className="ml-auto rounded-full"
+                size="icon-xs"
+              >
+                <InfoIcon />
+              </InputGroupButton>
+              <TooltipContent>
+                <p>We'll use this to send you notifications</p>
+              </TooltipContent>
+            </Tooltip>
+          </InputGroupAddon>
+        </InputGroup>
+      </TooltipProvider>
+    </div>
+  ),
+}
+
+/**
+ * Pair input groups with dropdown menus for complex interactions.
+ */
+export const WithDropdowns: Story = {
+  render: (args) => (
+    <div className="grid w-full max-w-sm gap-4">
+      <InputGroup {...args}>
+        <InputGroupInput placeholder="Enter file name" />
+        <InputGroupAddon align="inline-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<InputGroupButton variant="ghost" aria-label="More" size="icon-xs" />}
+            >
+              <MoreHorizontal />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem>Copy path</DropdownMenuItem>
+              <DropdownMenuItem>Open location</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup className="[--radius:1rem]">
+        <InputGroupInput placeholder="Enter search query" />
+        <InputGroupAddon align="inline-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<InputGroupButton variant="ghost" className="!pr-1.5 text-xs" />}
+            >
+              Search In... <ChevronDownIcon className="size-3" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="[--radius:0.95rem]">
+              <DropdownMenuItem>Documentation</DropdownMenuItem>
+              <DropdownMenuItem>Blog Posts</DropdownMenuItem>
+              <DropdownMenuItem>Changelog</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+}
+
+/**
+ * Wrap input groups with button groups to create prefixes and suffixes.
+ */
+export const WithButtonGroup: Story = {
+  render: (args) => (
+    <div className="grid w-full max-w-sm gap-6">
+      <ButtonGroup>
+        <ButtonGroupText render={<Label htmlFor="url" />}>https://</ButtonGroupText>
+        <InputGroup {...args}>
+          <InputGroupInput id="url" />
+          <InputGroupAddon align="inline-end">
+            <Link2Icon />
+          </InputGroupAddon>
+        </InputGroup>
+        <ButtonGroupText>.com</ButtonGroupText>
+      </ButtonGroup>
+    </div>
+  ),
 }

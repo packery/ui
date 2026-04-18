@@ -1,80 +1,133 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import * as React from 'react'
+import { addDays } from 'date-fns'
+import { action } from 'storybook/actions'
+import { expect, userEvent } from 'storybook/test'
+
 import { Calendar } from './calendar'
 
+/**
+ * A date field component that allows users to enter and edit date.
+ */
 const meta = {
   title: 'Components/Calendar',
   component: Calendar,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
   argTypes: {
-    captionLayout: {
-      control: 'select',
-      options: ['label', 'dropdown', 'dropdown-months', 'dropdown-years'],
-      description: 'How the month/year caption is rendered',
+    mode: {
+      table: {
+        disable: true,
+      },
     },
-    showOutsideDays: { control: 'boolean' },
-    buttonVariant: {
-      control: 'select',
-      options: ['ghost', 'outline', 'secondary'],
+    disabled: {
+      control: 'boolean',
     },
-    className: { table: { disable: true } },
-    classNames: { table: { disable: true } },
-    components: { table: { disable: true } },
-    formatters: { table: { disable: true } },
-    locale: { table: { disable: true } },
+    numberOfMonths: {
+      control: 'number',
+      description: 'Number of months to display',
+    },
+    showOutsideDays: {
+      control: 'boolean',
+      description: 'Show days that fall outside the current month',
+    },
+  },
+  args: {
+    mode: 'single',
+    selected: new Date(),
+    onSelect: action('onDayClick'),
+    className: 'rounded-md border w-fit',
+    disabled: false,
+    numberOfMonths: 1,
+    showOutsideDays: true,
+  },
+  parameters: {
+    layout: 'centered',
   },
 } satisfies Meta<typeof Calendar>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** Single date selection — the most common use case. */
+/**
+ * The default form of the calendar.
+ */
 export const Default: Story = {}
 
-/** Pre-selected date to show the highlighted state. */
-export const WithSelected: Story = {
-  render: () => {
-    const [date, setDate] = React.useState<Date | undefined>(new Date(2025, 3, 15))
-    return <Calendar mode="single" selected={date} onSelect={setDate} />
-  },
-}
-
-/** Date range selection — useful for booking flows. */
-export const RangeSelection: Story = {
-  render: () => {
-    const [range, setRange] = React.useState<{ from?: Date; to?: Date }>({
-      from: new Date(2025, 3, 10),
-      to: new Date(2025, 3, 18),
-    })
-    return (
-      <Calendar
-        mode="range"
-        selected={range as any}
-        onSelect={setRange as any}
-        numberOfMonths={2}
-      />
-    )
-  },
-}
-
-/** Multiple months displayed side by side. */
-export const MultipleMonths: Story = {
-  render: () => <Calendar mode="single" numberOfMonths={2} />,
-}
-
-/** Dropdown caption layout for quick month/year navigation. */
-export const DropdownCaption: Story = {
+/**
+ * Use the `multiple` mode to select multiple dates.
+ */
+export const Multiple: Story = {
   args: {
-    captionLayout: 'dropdown',
-    fromYear: 2020,
-    toYear: 2030,
+    min: 1,
+    selected: [new Date(), addDays(new Date(), 2), addDays(new Date(), 8)],
+    mode: 'multiple',
   },
 }
 
-/** Disabled specific dates — e.g., weekends or past dates. */
-export const WithDisabledDates: Story = {
-  render: () => (
-    <Calendar mode="single" disabled={(date) => date.getDay() === 0 || date.getDay() === 6} />
-  ),
+/**
+ * Use the `range` mode to select a range of dates.
+ */
+export const Range: Story = {
+  args: {
+    selected: {
+      from: new Date(),
+      to: addDays(new Date(), 7),
+    },
+    mode: 'range',
+  },
+}
+
+/**
+ * Use the `disabled` prop to disable specific dates.
+ */
+export const Disabled: Story = {
+  args: {
+    disabled: [
+      addDays(new Date(), 1),
+      addDays(new Date(), 2),
+      addDays(new Date(), 3),
+      addDays(new Date(), 5),
+    ],
+  },
+}
+
+/**
+ * Use the `numberOfMonths` prop to display multiple months.
+ */
+export const MultipleMonths: Story = {
+  args: {
+    numberOfMonths: 2,
+    showOutsideDays: false,
+  },
+}
+
+export const ShouldNavigateMonthsWhenClicked: Story = {
+  name: 'when using the calendar navigation, should change months',
+  tags: ['!dev', '!autodocs'],
+  args: {
+    defaultMonth: new Date(2000, 8),
+  },
+  play: async ({ canvas }) => {
+    const title = await canvas.findByText(/2000/i)
+    const startTitle = title.textContent || ''
+    const backBtn = await canvas.findByRole('button', {
+      name: /previous/i,
+    })
+    const nextBtn = await canvas.findByRole('button', {
+      name: /next/i,
+    })
+    const steps = 6
+    for (let i = 0; i < steps / 2; i++) {
+      await userEvent.click(backBtn)
+      expect(title).not.toHaveTextContent(startTitle)
+    }
+    for (let i = 0; i < steps; i++) {
+      await userEvent.click(nextBtn)
+      if (i === steps / 2 - 1) {
+        expect(title).toHaveTextContent(startTitle)
+        continue
+      }
+      expect(title).not.toHaveTextContent(startTitle)
+    }
+  },
 }

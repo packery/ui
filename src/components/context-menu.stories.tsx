@@ -1,11 +1,10 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { fn } from 'storybook/test'
-import { BookmarkIcon, CopyIcon, PencilIcon, ShareIcon, TrashIcon } from 'lucide-react'
+
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
   ContextMenuLabel,
   ContextMenuRadioGroup,
@@ -16,94 +15,167 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuTrigger,
-} from '#/components/context-menu'
-import { useState } from 'react'
+} from './context-menu'
+import { expect, userEvent, within } from 'storybook/test'
 
+/**
+ * Displays a menu to the user — such as a set of actions or functions —
+ * triggered by a button.
+ */
 const meta = {
   title: 'Components/ContextMenu',
   component: ContextMenu,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
+  argTypes: {},
+  args: {},
+  render: (args) => (
+    <ContextMenu {...args}>
+      <ContextMenuTrigger className="flex h-48 w-96 items-center justify-center rounded-md border border-dashed bg-accent text-sm">
+        Right click here
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-32">
+        <ContextMenuItem>Profile</ContextMenuItem>
+        <ContextMenuItem>Billing</ContextMenuItem>
+        <ContextMenuItem>Team</ContextMenuItem>
+        <ContextMenuItem>Subscription</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  ),
+  parameters: {
+    layout: 'centered',
+  },
 } satisfies Meta<typeof ContextMenu>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** Right-click the target area to open the context menu. */
-export const Default: Story = {
-  render: () => (
-    <ContextMenu>
-      <ContextMenuTrigger className="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground select-none">
-        Right-click here
+/**
+ * The default form of the context menu.
+ */
+export const Default: Story = {}
+
+/**
+ * A context menu with shortcuts.
+ */
+export const WithShortcuts: Story = {
+  render: (args) => (
+    <ContextMenu {...args}>
+      <ContextMenuTrigger className="flex h-48 w-96 items-center justify-center rounded-md border border-dashed bg-accent text-sm">
+        Right click here
       </ContextMenuTrigger>
-      <ContextMenuContent className="w-56">
+      <ContextMenuContent className="w-32">
         <ContextMenuItem>
-          <CopyIcon />
-          Copy
-          <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+          Back
+          <ContextMenuShortcut>⌘[</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem disabled>
+          Forward
+          <ContextMenuShortcut>⌘]</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem>
-          <PencilIcon />
-          Edit
-          <ContextMenuShortcut>⌘E</ContextMenuShortcut>
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem variant="destructive">
-          <TrashIcon />
-          Delete
-          <ContextMenuShortcut>⌫</ContextMenuShortcut>
+          Reload
+          <ContextMenuShortcut>⌘R</ContextMenuShortcut>
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
   ),
 }
 
-/** Context menu with grouped items, sub-menus, checkboxes, and radio items. */
-export const FullFeatured: Story = {
-  render: () => {
-    const [bookmarked, setBookmarked] = useState(false)
-    const [view, setView] = useState('grid')
+/**
+ * A context menu with a submenu.
+ */
+export const WithSubmenu: Story = {
+  render: (args) => (
+    <ContextMenu {...args}>
+      <ContextMenuTrigger className="flex h-48 w-96 items-center justify-center rounded-md border border-dashed bg-accent text-sm">
+        Right click here
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-32">
+        <ContextMenuItem>
+          New Tab
+          <ContextMenuShortcut>⌘N</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>More Tools</ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            <ContextMenuItem>
+              Save Page As...
+              <ContextMenuShortcut>⇧⌘S</ContextMenuShortcut>
+            </ContextMenuItem>
+            <ContextMenuItem>Create Shortcut...</ContextMenuItem>
+            <ContextMenuItem>Name Window...</ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem>Developer Tools</ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+      </ContextMenuContent>
+    </ContextMenu>
+  ),
+}
 
-    return (
-      <ContextMenu>
-        <ContextMenuTrigger className="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground select-none">
-          Right-click for full menu
-        </ContextMenuTrigger>
-        <ContextMenuContent className="w-64">
-          <ContextMenuGroup>
-            <ContextMenuLabel>Actions</ContextMenuLabel>
-            <ContextMenuItem>
-              <CopyIcon />
-              Copy Link
-              <ContextMenuShortcut>⌘L</ContextMenuShortcut>
-            </ContextMenuItem>
-            <ContextMenuItem>
-              <ShareIcon />
-              Share
-            </ContextMenuItem>
-            <ContextMenuCheckboxItem checked={bookmarked} onCheckedChange={setBookmarked}>
-              <BookmarkIcon />
-              Bookmark
-            </ContextMenuCheckboxItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuSub>
-            <ContextMenuSubTrigger>View As</ContextMenuSubTrigger>
-            <ContextMenuSubContent>
-              <ContextMenuRadioGroup value={view} onValueChange={setView}>
-                <ContextMenuRadioItem value="grid">Grid</ContextMenuRadioItem>
-                <ContextMenuRadioItem value="list">List</ContextMenuRadioItem>
-                <ContextMenuRadioItem value="table">Table</ContextMenuRadioItem>
-              </ContextMenuRadioGroup>
-            </ContextMenuSubContent>
-          </ContextMenuSub>
-          <ContextMenuSeparator />
-          <ContextMenuItem variant="destructive">
-            <TrashIcon />
-            Delete
-          </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
-    )
+/**
+ * A context menu with checkboxes.
+ */
+export const WithCheckboxes: Story = {
+  render: (args) => (
+    <ContextMenu {...args}>
+      <ContextMenuTrigger className="flex h-48 w-96 items-center justify-center rounded-md border border-dashed bg-accent text-sm">
+        Right click here
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-64">
+        <ContextMenuCheckboxItem checked>
+          Show Comments
+          <ContextMenuShortcut>⌘⇧C</ContextMenuShortcut>
+        </ContextMenuCheckboxItem>
+        <ContextMenuCheckboxItem>Show Preview</ContextMenuCheckboxItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  ),
+}
+
+/**
+ * A context menu with a radio group.
+ */
+export const WithRadioGroup: Story = {
+  render: (args) => (
+    <ContextMenu {...args}>
+      <ContextMenuTrigger className="flex h-48 w-96 items-center justify-center rounded-md border border-dashed bg-accent text-sm">
+        Right click here
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-64">
+        <ContextMenuRadioGroup value="light">
+          <ContextMenuLabel inset>Theme</ContextMenuLabel>
+          <ContextMenuRadioItem value="light">Light</ContextMenuRadioItem>
+          <ContextMenuRadioItem value="dark">Dark</ContextMenuRadioItem>
+        </ContextMenuRadioGroup>
+      </ContextMenuContent>
+    </ContextMenu>
+  ),
+}
+
+export const ShouldOpenClose: Story = {
+  name: 'when right-clicking the trigger area, the menu appears and can be interacted with',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement, canvas, step }) => {
+    const canvasBody = within(canvasElement.ownerDocument.body)
+
+    step('Right-click on the trigger area', async () => {
+      await userEvent.pointer({
+        keys: '[MouseRight>]',
+        target: await canvas.findByText(/click here/i),
+        coords: {
+          x: canvasElement.clientWidth / 2,
+          y: canvasElement.clientHeight / 2,
+        },
+      })
+    })
+    expect(await canvasBody.findByRole('menu')).toBeInTheDocument()
+    const items = await canvasBody.findAllByRole('menuitem')
+    expect(items).toHaveLength(4)
+
+    step('Click the first menu item', async () => {
+      await userEvent.click(items[0]!, { delay: 100 })
+    })
   },
 }

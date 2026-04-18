@@ -1,9 +1,11 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import React from 'react'
+
 import {
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
+  MenubarGroup,
   MenubarItem,
   MenubarLabel,
   MenubarMenu,
@@ -16,159 +18,131 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from './menubar'
+import { expect, userEvent, within } from 'storybook/test'
 
+/**
+ * A visually persistent menu common in desktop applications that provides
+ * quick access to a consistent set of commands.
+ */
 const meta = {
   title: 'Components/Menubar',
   component: Menubar,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
-} satisfies Meta<typeof Menubar>
+  argTypes: {},
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-/** Standard application menubar with File, Edit, and View menus. */
-export const Default: Story = {
-  render: () => (
-    <Menubar>
+  render: (args) => (
+    <Menubar {...args}>
       <MenubarMenu>
         <MenubarTrigger>File</MenubarTrigger>
         <MenubarContent>
           <MenubarItem>
             New Tab <MenubarShortcut>⌘T</MenubarShortcut>
           </MenubarItem>
-          <MenubarItem>
-            New Window <MenubarShortcut>⌘N</MenubarShortcut>
-          </MenubarItem>
+          <MenubarItem>New Window</MenubarItem>
           <MenubarSeparator />
-          <MenubarItem>
-            Open… <MenubarShortcut>⌘O</MenubarShortcut>
-          </MenubarItem>
+          <MenubarItem disabled>Share</MenubarItem>
           <MenubarSeparator />
-          <MenubarItem>
-            Save <MenubarShortcut>⌘S</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem variant="destructive">Delete File</MenubarItem>
+          <MenubarItem>Print</MenubarItem>
         </MenubarContent>
       </MenubarMenu>
+    </Menubar>
+  ),
+  parameters: {
+    layout: 'centered',
+  },
+} satisfies Meta<typeof Menubar>
 
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+/**
+ * The default form of the menubar.
+ */
+export const Default: Story = {}
+
+/**
+ * A menubar with a submenu.
+ */
+export const WithSubmenu: Story = {
+  render: (args) => (
+    <Menubar {...args}>
       <MenubarMenu>
-        <MenubarTrigger>Edit</MenubarTrigger>
+        <MenubarTrigger>Actions</MenubarTrigger>
         <MenubarContent>
-          <MenubarItem>
-            Undo <MenubarShortcut>⌘Z</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem>
-            Redo <MenubarShortcut>⇧⌘Z</MenubarShortcut>
-          </MenubarItem>
-          <MenubarSeparator />
-          <MenubarItem>
-            Cut <MenubarShortcut>⌘X</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem>
-            Copy <MenubarShortcut>⌘C</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem>
-            Paste <MenubarShortcut>⌘V</MenubarShortcut>
-          </MenubarItem>
+          <MenubarItem>Download</MenubarItem>
+          <MenubarSub>
+            <MenubarSubTrigger>Share</MenubarSubTrigger>
+            <MenubarSubContent>
+              <MenubarItem>Email link</MenubarItem>
+              <MenubarItem>Messages</MenubarItem>
+              <MenubarItem>Notes</MenubarItem>
+            </MenubarSubContent>
+          </MenubarSub>
         </MenubarContent>
       </MenubarMenu>
+    </Menubar>
+  ),
+}
 
+/**
+ * A menubar with radio items.
+ */
+export const WithRadioItems: Story = {
+  render: (args) => (
+    <Menubar {...args}>
       <MenubarMenu>
         <MenubarTrigger>View</MenubarTrigger>
         <MenubarContent>
-          <MenubarItem>Zoom In</MenubarItem>
-          <MenubarItem>Zoom Out</MenubarItem>
-          <MenubarSeparator />
-          <MenubarItem>Full Screen</MenubarItem>
+          <MenubarLabel inset>Device Size</MenubarLabel>
+          <MenubarRadioGroup value="md">
+            <MenubarRadioItem value="sm">Small</MenubarRadioItem>
+            <MenubarRadioItem value="md">Medium</MenubarRadioItem>
+            <MenubarRadioItem value="lg">Large</MenubarRadioItem>
+          </MenubarRadioGroup>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>
   ),
 }
 
-/** Menubar with checkbox items for toggling persistent settings. */
+/**
+ * A menubar with checkbox items.
+ */
 export const WithCheckboxItems: Story = {
-  render: () => {
-    const [showStatusBar, setShowStatusBar] = React.useState(true)
-    const [showActivityBar, setShowActivityBar] = React.useState(false)
-    const [showPanel, setShowPanel] = React.useState(false)
-
-    return (
-      <Menubar>
-        <MenubarMenu>
-          <MenubarTrigger>View</MenubarTrigger>
-          <MenubarContent>
-            <MenubarLabel>Appearance</MenubarLabel>
-            <MenubarSeparator />
-            <MenubarCheckboxItem checked={showStatusBar} onCheckedChange={setShowStatusBar}>
-              Status Bar
-            </MenubarCheckboxItem>
-            <MenubarCheckboxItem checked={showActivityBar} onCheckedChange={setShowActivityBar}>
-              Activity Bar
-            </MenubarCheckboxItem>
-            <MenubarCheckboxItem checked={showPanel} onCheckedChange={setShowPanel}>
-              Panel
-            </MenubarCheckboxItem>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
-    )
-  },
-}
-
-/** Menubar with radio items for mutually exclusive selection. */
-export const WithRadioItems: Story = {
-  render: () => {
-    const [position, setPosition] = React.useState('bottom')
-
-    return (
-      <Menubar>
-        <MenubarMenu>
-          <MenubarTrigger>Panel</MenubarTrigger>
-          <MenubarContent>
-            <MenubarLabel>Panel Position</MenubarLabel>
-            <MenubarSeparator />
-            <MenubarRadioGroup value={position} onValueChange={setPosition}>
-              <MenubarRadioItem value="top">Top</MenubarRadioItem>
-              <MenubarRadioItem value="bottom">Bottom</MenubarRadioItem>
-              <MenubarRadioItem value="right">Right</MenubarRadioItem>
-            </MenubarRadioGroup>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
-    )
-  },
-}
-
-/** Menubar with nested submenus. */
-export const WithSubmenus: Story = {
-  render: () => (
-    <Menubar>
+  render: (args) => (
+    <Menubar {...args}>
       <MenubarMenu>
-        <MenubarTrigger>Format</MenubarTrigger>
+        <MenubarTrigger>Filters</MenubarTrigger>
         <MenubarContent>
-          <MenubarSub>
-            <MenubarSubTrigger>Font</MenubarSubTrigger>
-            <MenubarSubContent>
-              <MenubarItem>Bold</MenubarItem>
-              <MenubarItem>Italic</MenubarItem>
-              <MenubarItem>Underline</MenubarItem>
-            </MenubarSubContent>
-          </MenubarSub>
-          <MenubarSub>
-            <MenubarSubTrigger>Alignment</MenubarSubTrigger>
-            <MenubarSubContent>
-              <MenubarItem>Left</MenubarItem>
-              <MenubarItem>Center</MenubarItem>
-              <MenubarItem>Right</MenubarItem>
-              <MenubarItem>Justify</MenubarItem>
-            </MenubarSubContent>
-          </MenubarSub>
-          <MenubarSeparator />
-          <MenubarItem>Clear Formatting</MenubarItem>
+          <MenubarItem>Show All</MenubarItem>
+          <MenubarGroup>
+            <MenubarCheckboxItem checked>Unread</MenubarCheckboxItem>
+            <MenubarCheckboxItem checked>Important</MenubarCheckboxItem>
+            <MenubarCheckboxItem>Flagged</MenubarCheckboxItem>
+          </MenubarGroup>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>
   ),
+}
+
+export const ShouldOpenClose: Story = {
+  name: 'when clicking an item, should close the menubar',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement, step }) => {
+    const canvasBody = within(canvasElement.ownerDocument.body)
+
+    await step('open the menubar', async () => {
+      await userEvent.click(await canvasBody.findByRole('menuitem', { name: /file/i }))
+      expect(await canvasBody.findByRole('menu')).toBeInTheDocument()
+    })
+
+    const items = await canvasBody.findAllByRole('menuitem')
+    expect(items).toHaveLength(5)
+
+    await step('click the first item to close the menubar', async () => {
+      await userEvent.click(items[0]!, { delay: 100 })
+    })
+  },
 }

@@ -1,13 +1,68 @@
-import type { ComponentProps } from 'react'
+import { expect, fn, userEvent } from 'storybook/test'
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { fn } from 'storybook/test'
+import { REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp'
+
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from './input-otp'
 
-type InputOTPStoryProps = Omit<ComponentProps<typeof InputOTP>, 'children' | 'render'>
+/**
+ * Accessible one-time password component with copy paste functionality.
+ */
+const meta = {
+  title: 'Components/InputOTP',
+  component: InputOTP,
+  tags: ['autodocs'],
+  argTypes: {},
+  args: {
+    'maxLength': 6,
+    'onChange': fn(),
+    'onComplete': fn(),
+    'pattern': REGEXP_ONLY_DIGITS_AND_CHARS,
+    'children': null,
+    'aria-label': 'One-time password',
+  },
 
-function InputOTPPreview(props: InputOTPStoryProps) {
-  return (
-    <InputOTP {...props}>
+  render: (args) => (
+    <InputOTP {...args} render={undefined}>
+      <InputOTPGroup>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+        <InputOTPSlot index={4} />
+        <InputOTPSlot index={5} />
+      </InputOTPGroup>
+    </InputOTP>
+  ),
+  parameters: {
+    layout: 'centered',
+  },
+} satisfies Meta<typeof InputOTP>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+/**
+ * The default form of the InputOTP field.
+ */
+export const Default: Story = {}
+
+/**
+ * The number form of the InputOTP field.
+ */
+export const OnlyNumbers: Story = {
+  args: {
+    pattern: REGEXP_ONLY_DIGITS,
+  },
+}
+
+/**
+ * Use multiple groups to separate the input slots.
+ */
+export const SeparatedGroup: Story = {
+  render: (args) => (
+    <InputOTP {...args} render={undefined}>
       <InputOTPGroup>
         <InputOTPSlot index={0} />
         <InputOTPSlot index={1} />
@@ -20,117 +75,49 @@ function InputOTPPreview(props: InputOTPStoryProps) {
         <InputOTPSlot index={5} />
       </InputOTPGroup>
     </InputOTP>
-  )
-}
-
-const meta = {
-  title: 'Components/Input OTP',
-  component: InputOTPPreview,
-  parameters: {
-    layout: 'centered',
-  },
-  tags: ['autodocs'],
-  argTypes: {
-    maxLength: {
-      control: { type: 'number', min: 4, max: 8, step: 1 },
-    },
-    disabled: {
-      control: 'boolean',
-    },
-    'aria-invalid': {
-      control: 'boolean',
-    },
-    className: {
-      table: { disable: true },
-    },
-    containerClassName: {
-      table: { disable: true },
-    },
-    value: {
-      table: { disable: true },
-    },
-    defaultValue: {
-      table: { disable: true },
-    },
-    onChange: {
-      table: { disable: true },
-    },
-    onComplete: {
-      table: { disable: true },
-    },
-  },
-  args: {
-    maxLength: 6,
-    disabled: false,
-    'aria-invalid': false,
-    'aria-label': 'One-time password',
-    onChange: fn(),
-  },
-} satisfies Meta<typeof InputOTPPreview>
-
-export default meta
-type Story = StoryObj<typeof meta>
-
-/** Standard 6-digit one-time password input grouped for readability. */
-export const Default: Story = {}
-
-/** Validation treatment for an incorrect or expired verification code. */
-export const Invalid: Story = {
-  render: (args) => (
-    <div className="grid w-[22rem] gap-1.5">
-      <label className="text-sm font-medium" htmlFor={args.id}>
-        Verification code
-      </label>
-      <InputOTPPreview {...args} />
-      <p id={args['aria-describedby']} className="text-xs text-destructive">
-        The code you entered is invalid. Please try again.
-      </p>
-    </div>
   ),
-  args: {
-    id: 'otp-invalid',
-    'aria-describedby': 'otp-invalid-help',
-    'aria-invalid': true,
+}
+
+export const ShouldAcceptTextWhenTyping: Story = {
+  name: 'when typing text, should call onChange and onComplete',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ args, canvas, step }) => {
+    const inputTextbox = await canvas.findByRole('textbox')
+
+    await step('type into input textbox', async () => {
+      await userEvent.click(inputTextbox)
+      await userEvent.type(inputTextbox, 'mocked')
+      expect(args.onChange).toHaveBeenCalledTimes(6)
+    })
+
+    await step('finish typing by pressing Enter', async () => {
+      await userEvent.keyboard('{enter}')
+      expect(args.onComplete).toHaveBeenCalledTimes(1)
+    })
   },
 }
 
-/** Disabled treatment for paused verification flows and locked forms. */
-export const Disabled: Story = {
-  args: {
-    disabled: true,
-    defaultValue: '482901',
-  },
-}
+export const ShouldAcceptOnlyNumbersWhenRestricted: Story = {
+  ...OnlyNumbers,
+  name: 'when only numbers are allowed, should call onChange for numbers and onComplete',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ args, canvas, step }) => {
+    const inputTextbox = await canvas.findByRole('textbox')
 
-/** Realistic verification composition with heading, helper text, and submit action. */
-export const VerificationFlow: Story = {
-  render: (args) => (
-    <div className="grid w-[24rem] gap-3">
-      <div className="grid gap-1">
-        <h3 className="text-sm font-semibold">Two-factor verification</h3>
-        <p className="text-xs text-muted-foreground">Enter the 6-digit code sent to ending in 42.</p>
-      </div>
+    await step('type text into input textbox', async () => {
+      await userEvent.click(inputTextbox)
+      await userEvent.type(inputTextbox, 'mocked')
+      expect(args.onChange).toHaveBeenCalledTimes(0)
+    })
 
-      <div className="grid gap-1.5">
-        <label className="text-sm font-medium" htmlFor={args.id}>
-          Verification code
-        </label>
-        <InputOTPPreview {...args} />
-        <p id={args['aria-describedby']} className="text-xs text-muted-foreground">
-          This code expires in 10 minutes.
-        </p>
-      </div>
+    await step('type numbers into input textbox', async () => {
+      await userEvent.type(inputTextbox, '123456')
+      expect(args.onChange).toHaveBeenCalledTimes(6)
+    })
 
-      <button
-        type="button"
-        className="inline-flex h-9 items-center justify-center rounded-md border border-input px-3 text-sm font-medium"
-      >
-        Verify code
-      </button>
-    </div>
-  ),
-  args: {
-    id: 'otp-verification',
-    'aria-describedby': 'otp-verification-help',
+    await step('finish typing by pressing Enter', async () => {
+      await userEvent.keyboard('{enter}')
+      expect(args.onComplete).toHaveBeenCalledTimes(1)
+    })
   },
 }

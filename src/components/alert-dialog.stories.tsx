@@ -1,6 +1,5 @@
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { fn } from 'storybook/test'
-import { TrashIcon, AlertTriangleIcon } from 'lucide-react'
 
 import {
   AlertDialog,
@@ -10,32 +9,26 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from './alert-dialog'
-import { Button } from './button'
+import { userEvent, within } from 'storybook/test'
 
+/**
+ * A modal dialog that interrupts the user with important content and expects
+ * a response.
+ */
 const meta = {
   title: 'Components/AlertDialog',
   component: AlertDialog,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
-} satisfies Meta<typeof AlertDialog>
-
-export default meta
-type Story = StoryObj<typeof meta>
-
-/** Standard confirmation dialog before a destructive action. */
-export const Default: Story = {
-  render: () => (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline">Open dialog</Button>
-      </AlertDialogTrigger>
+  argTypes: {},
+  render: (args) => (
+    <AlertDialog {...args}>
+      <AlertDialogTrigger>Open</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+          <AlertDialogTitle>Are you sure absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
             This action cannot be undone. This will permanently delete your account and remove your
             data from our servers.
@@ -43,85 +36,46 @@ export const Default: Story = {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Delete account</AlertDialogAction>
+          <AlertDialogAction>Continue</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   ),
-}
+  parameters: {
+    layout: 'centered',
+  },
+} satisfies Meta<typeof AlertDialog>
 
-/** Small size variant — use for brief, low-stakes confirmations. */
-export const Small: Story = {
-  render: () => (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline">Remove item</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent size="sm">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remove item?</AlertDialogTitle>
-          <AlertDialogDescription>This item will be removed from your list.</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Remove</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  ),
-}
+export default meta
 
-/** With an icon in the media slot to reinforce the severity of the action. */
-export const WithIcon: Story = {
-  render: () => (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="destructive">
-          <TrashIcon />
-          Delete project
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogMedia>
-          <AlertTriangleIcon className="size-6 text-destructive" />
-        </AlertDialogMedia>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete project</AlertDialogTitle>
-          <AlertDialogDescription>
-            Deleting <strong>My Project</strong> will permanently remove all associated data,
-            including files, collaborators, and history. This cannot be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Keep project</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={fn()}>
-            Yes, delete it
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  ),
-}
+type Story = StoryObj<typeof meta>
 
-/** Non-destructive confirmation — e.g. publishing or sending. */
-export const Confirm: Story = {
-  render: () => (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button>Publish post</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Publish this post?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Your post will be visible to all subscribers immediately after publishing.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Not yet</AlertDialogCancel>
-          <AlertDialogAction onClick={fn()}>Publish</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  ),
+/**
+ * The default form of the alert dialog.
+ */
+export const Default: Story = {}
+
+export const ShouldOpenClose: Story = {
+  name: 'when alert dialog trigger is pressed, should open the dialog and be able to close it',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement, canvas, step }) => {
+    const canvasBody = within(canvasElement.ownerDocument.body)
+
+    await step('open the alert dialog', async () => {
+      await userEvent.click(
+        await canvas.getByRole('button', {
+          name: /open/i,
+        }),
+      )
+    })
+
+    await step('close the alert dialog', async () => {
+      await userEvent.click(
+        await canvasBody.getByRole('button', {
+          name: /cancel/i,
+        }),
+        { delay: 100 },
+      )
+    })
+  },
 }

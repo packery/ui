@@ -1,64 +1,149 @@
+import { useMemo } from 'react'
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Label,
   Line,
   LineChart,
   Pie,
   PieChart,
   XAxis,
-  YAxis,
 } from 'recharts'
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from './chart'
 
+import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from './chart'
+
+const multiSeriesData = [
+  { month: 'January', desktop: 186, mobile: 80 },
+  { month: 'February', desktop: 305, mobile: 200 },
+  { month: 'March', desktop: 237, mobile: 120 },
+  { month: 'April', desktop: 73, mobile: 190 },
+  { month: 'May', desktop: 209, mobile: 130 },
+  { month: 'June', desktop: 214, mobile: 140 },
+]
+
+const multiSeriesConfig = {
+  desktop: {
+    label: 'Desktop',
+    color: 'var(--chart-1)',
+  },
+  mobile: {
+    label: 'Mobile',
+    color: 'var(--chart-2)',
+  },
+} satisfies ChartConfig
+
+const singleSeriesData = [
+  { browser: 'chrome', visitors: 275, fill: 'var(--color-chrome)' },
+  { browser: 'safari', visitors: 200, fill: 'var(--color-safari)' },
+  { browser: 'other', visitors: 190, fill: 'var(--color-other)' },
+]
+
+const singleSeriesConfig = {
+  visitors: {
+    label: 'Visitors',
+  },
+  chrome: {
+    label: 'Chrome',
+    color: 'var(--chart-1)',
+  },
+  safari: {
+    label: 'Safari',
+    color: 'var(--chart-2)',
+  },
+  other: {
+    label: 'Other',
+    color: 'var(--chart-5)',
+  },
+} satisfies ChartConfig
+
+/**
+ * Beautiful charts. Built using Recharts. Copy and paste into your apps.
+ */
 const meta = {
   title: 'Components/Chart',
   component: ChartContainer,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
-  argTypes: {
-    config: { table: { disable: true } },
-    children: { table: { disable: true } },
+  argTypes: {},
+  args: {
+    children: <div />,
   },
 } satisfies Meta<typeof ChartContainer>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-const barData = [
-  { month: 'Jan', desktop: 186, mobile: 80 },
-  { month: 'Feb', desktop: 305, mobile: 200 },
-  { month: 'Mar', desktop: 237, mobile: 120 },
-  { month: 'Apr', desktop: 73, mobile: 190 },
-  { month: 'May', desktop: 209, mobile: 130 },
-  { month: 'Jun', desktop: 214, mobile: 140 },
-]
-
-const barConfig: ChartConfig = {
-  desktop: { label: 'Desktop', color: 'hsl(var(--chart-1))' },
-  mobile: { label: 'Mobile', color: 'hsl(var(--chart-2))' },
+/**
+ * Combine multiple Area components to create a stacked area chart.
+ */
+export const StackedAreaChart: Story = {
+  args: {
+    config: multiSeriesConfig,
+  },
+  render: (args) => (
+    <ChartContainer {...args}>
+      <AreaChart
+        accessibilityLayer
+        data={multiSeriesData}
+        margin={{
+          left: 12,
+          right: 12,
+        }}
+      >
+        <CartesianGrid vertical={false} />
+        <XAxis
+          dataKey="month"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+          tickFormatter={(value) => value.slice(0, 3)}
+        />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+        <Area
+          dataKey="mobile"
+          type="natural"
+          fill="var(--color-mobile)"
+          fillOpacity={0.4}
+          stroke="var(--color-mobile)"
+          stackId="a"
+        />
+        <Area
+          dataKey="desktop"
+          type="natural"
+          fill="var(--color-desktop)"
+          fillOpacity={0.4}
+          stroke="var(--color-desktop)"
+          stackId="a"
+        />
+      </AreaChart>
+    </ChartContainer>
+  ),
 }
 
-/** Bar chart comparing two data series with tooltip and legend. */
-export const BarChartStory: Story = {
-  name: 'Bar Chart',
-  args: { config: barConfig },
+/**
+ * Combine multiple Bar components to create a stacked bar chart.
+ */
+export const StackedBarChart: Story = {
+  args: {
+    config: multiSeriesConfig,
+  },
   render: (args) => (
-    <ChartContainer {...args} className="h-64 w-96">
-      <BarChart data={barData}>
+    <ChartContainer {...args}>
+      <BarChart accessibilityLayer data={multiSeriesData}>
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-        <YAxis tickLine={false} axisLine={false} tickMargin={8} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <ChartLegend content={<ChartLegendContent />} />
+        <XAxis
+          dataKey="month"
+          tickLine={false}
+          tickMargin={10}
+          axisLine={false}
+          tickFormatter={(value) => value.slice(0, 3)}
+        />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dashed" />} />
         <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
         <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
       </BarChart>
@@ -66,34 +151,43 @@ export const BarChartStory: Story = {
   ),
 }
 
-const lineData = [
-  { month: 'Jan', revenue: 4000 },
-  { month: 'Feb', revenue: 3000 },
-  { month: 'Mar', revenue: 5000 },
-  { month: 'Apr', revenue: 4800 },
-  { month: 'May', revenue: 7000 },
-  { month: 'Jun', revenue: 6500 },
-]
-
-const lineConfig: ChartConfig = {
-  revenue: { label: 'Revenue', color: 'hsl(var(--chart-1))' },
-}
-
-/** Line chart for trend data with tooltip. */
-export const LineChartStory: Story = {
-  name: 'Line Chart',
-  args: { config: lineConfig },
+/**
+ * Combine multiple Line components to create a single line chart.
+ */
+export const MultiLineChart: Story = {
+  args: {
+    config: multiSeriesConfig,
+  },
   render: (args) => (
-    <ChartContainer {...args} className="h-64 w-96">
-      <LineChart data={lineData}>
+    <ChartContainer {...args}>
+      <LineChart
+        accessibilityLayer
+        data={multiSeriesData}
+        margin={{
+          left: 12,
+          right: 12,
+        }}
+      >
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-        <YAxis tickLine={false} axisLine={false} tickMargin={8} />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <XAxis
+          dataKey="month"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+          tickFormatter={(value) => value.slice(0, 3)}
+        />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
         <Line
-          type="monotone"
-          dataKey="revenue"
-          stroke="var(--color-revenue)"
+          dataKey="desktop"
+          type="natural"
+          stroke="var(--color-desktop)"
+          strokeWidth={2}
+          dot={false}
+        />
+        <Line
+          dataKey="mobile"
+          type="natural"
+          stroke="var(--color-mobile)"
           strokeWidth={2}
           dot={false}
         />
@@ -102,56 +196,60 @@ export const LineChartStory: Story = {
   ),
 }
 
-const pieData = [
-  { name: 'Chrome', value: 400 },
-  { name: 'Firefox', value: 300 },
-  { name: 'Safari', value: 200 },
-  { name: 'Edge', value: 100 },
-]
-
-const pieConfig: ChartConfig = {
-  Chrome: { label: 'Chrome', color: 'hsl(var(--chart-1))' },
-  Firefox: { label: 'Firefox', color: 'hsl(var(--chart-2))' },
-  Safari: { label: 'Safari', color: 'hsl(var(--chart-3))' },
-  Edge: { label: 'Edge', color: 'hsl(var(--chart-4))' },
-}
-
-/** Pie chart for part-to-whole relationships. */
-export const PieChartStory: Story = {
-  name: 'Pie Chart',
-  args: { config: pieConfig },
-  render: (args) => (
-    <ChartContainer {...args} className="h-64 w-64">
-      <PieChart>
-        <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-        <Pie
-          data={pieData}
-          dataKey="value"
-          nameKey="name"
-          cx="50%"
-          cy="50%"
-          outerRadius={80}
-          fill="var(--color-Chrome)"
-        />
-        <ChartLegend content={<ChartLegendContent nameKey="name" />} />
-      </PieChart>
-    </ChartContainer>
-  ),
-}
-
-/** Tooltip with line indicator style. */
-export const LineIndicatorTooltip: Story = {
-  name: 'Line Indicator Tooltip',
-  args: { config: barConfig },
-  render: (args) => (
-    <ChartContainer {...args} className="h-64 w-96">
-      <BarChart data={barData}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-        <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
-        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
-        <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
-      </BarChart>
-    </ChartContainer>
-  ),
+/**
+ * Combine Pie and Label components to create a doughnut chart.
+ */
+export const DoughnutChart: Story = {
+  args: {
+    config: singleSeriesConfig,
+  },
+  render: (args) => {
+    const totalVisitors = useMemo(() => {
+      return singleSeriesData.reduce((acc, curr) => acc + curr.visitors, 0)
+    }, [])
+    return (
+      <ChartContainer {...args}>
+        <PieChart>
+          <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
+          <Pie
+            data={singleSeriesData}
+            dataKey="visitors"
+            nameKey="browser"
+            innerRadius={48}
+            strokeWidth={5}
+          >
+            <Label
+              content={({ viewBox }) => {
+                if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                  return (
+                    <text
+                      x={viewBox.cx}
+                      y={viewBox.cy}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                    >
+                      <tspan
+                        x={viewBox.cx}
+                        y={viewBox.cy}
+                        className="fill-foreground font-bold text-3xl"
+                      >
+                        {totalVisitors.toLocaleString()}
+                      </tspan>
+                      <tspan
+                        x={viewBox.cx}
+                        y={(viewBox.cy || 0) + 24}
+                        className="fill-muted-foreground"
+                      >
+                        Visitors
+                      </tspan>
+                    </text>
+                  )
+                }
+              }}
+            />
+          </Pie>
+        </PieChart>
+      </ChartContainer>
+    )
+  },
 }

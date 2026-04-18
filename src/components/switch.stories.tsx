@@ -1,91 +1,66 @@
+import { expect, userEvent } from 'storybook/test'
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { fn } from 'storybook/test'
-import { Switch } from './switch'
-import { Label } from './label'
 
+import { Label } from './label'
+import { Switch } from './switch'
+
+/**
+ * A control that allows the user to toggle between checked and not checked.
+ */
 const meta = {
   title: 'Components/Switch',
   component: Switch,
+  tags: ['autodocs'],
+  argTypes: {},
   parameters: {
     layout: 'centered',
   },
-  tags: ['autodocs'],
-  argTypes: {
-    size: {
-      control: 'select',
-      options: ['default', 'sm'],
-    },
-    defaultChecked: { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    checked: {
-      table: {
-        disable: true,
-      },
-    },
-    className: {
-      table: {
-        disable: true,
-      },
-    },
-    onCheckedChange: {
-      control: false,
-    },
-  },
-  args: {
-    size: 'default',
-    disabled: false,
-    defaultChecked: false,
-    onCheckedChange: fn(),
-  },
+  render: (args) => (
+    <div className="flex items-center space-x-2">
+      <Switch {...args} />
+      <Label htmlFor={args.id}>Airplane Mode</Label>
+    </div>
+  ),
 } satisfies Meta<typeof Switch>
 
 export default meta
+
 type Story = StoryObj<typeof meta>
 
-/** Use the default switch for standard binary preference toggles. */
-export const Default: Story = {}
-
-/** Use `defaultChecked` to present an initially enabled preference. */
-export const Checked: Story = {
-  args: { defaultChecked: true },
+/**
+ * The default form of the switch.
+ */
+export const Default: Story = {
+  args: {
+    id: 'default-switch',
+  },
 }
 
-/** Use the compact `sm` size in dense interfaces like table rows. */
-export const Small: Story = {
-  args: { size: 'sm' },
-}
-
-/** Disable the switch when the setting is unavailable or managed elsewhere. */
+/**
+ * Use the `disabled` prop to disable the switch.
+ */
 export const Disabled: Story = {
-  args: { disabled: true },
+  args: {
+    id: 'disabled-switch',
+    disabled: true,
+  },
 }
 
-/** Pair each switch with a text label to preserve accessible context. */
-export const WithLabel: Story = {
-  render: (args) => (
-    <div className="flex items-center gap-2">
-      <Switch id="airplane" {...args} />
-      <Label htmlFor="airplane">Airplane Mode</Label>
-    </div>
-  ),
-}
+export const ShouldToggle: Story = {
+  name: 'when clicking the switch, should toggle it on and off',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, step }) => {
+    const switchBtn = await canvas.findByRole('switch')
 
-/** Compose a realistic notification settings row with label, helper copy, and toggle. */
-export const NotificationSettingRow: Story = {
-  args: { defaultChecked: true },
-  render: (args) => (
-    <div className="w-[360px] rounded-md border p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <Label htmlFor="email-notifications" className="text-sm font-medium">
-            Email notifications
-          </Label>
-          <p className="text-sm text-muted-foreground">
-            Receive updates when your report is ready.
-          </p>
-        </div>
-        <Switch id="email-notifications" {...args} />
-      </div>
-    </div>
-  ),
+    await step('toggle the switch on', async () => {
+      await userEvent.click(switchBtn)
+      await expect(switchBtn).toBeChecked()
+    })
+
+    await step('toggle the switch off', async () => {
+      await userEvent.click(switchBtn)
+      await expect(switchBtn).not.toBeChecked()
+    })
+  },
 }

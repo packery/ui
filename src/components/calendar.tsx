@@ -3,8 +3,8 @@
 import * as React from 'react'
 import { DayPicker, getDefaultClassNames, type DayButton, type Locale } from 'react-day-picker'
 
-import { cn } from '../lib/utils'
-import { Button, buttonVariants } from './button'
+import { cn } from '#/lib/utils'
+import { Button, buttonVariants } from '#/components/button'
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from 'lucide-react'
 
 function Calendar({
@@ -160,7 +160,6 @@ function CalendarDayButton({
 
   return (
     <Button
-      ref={ref}
       variant="ghost"
       size="icon"
       data-day={day.date.toLocaleDateString(locale?.code)}

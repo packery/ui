@@ -1,12 +1,13 @@
+import { userEvent } from 'storybook/test'
+// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
+
 import {
-  BarChart2Icon,
-  FileTextIcon,
-  HomeIcon,
-  LayoutDashboardIcon,
-  SettingsIcon,
-  UsersIcon,
-} from 'lucide-react'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './dropdown-menu'
 import {
   Sidebar,
   SidebarContent,
@@ -15,236 +16,167 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
-  SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
 } from './sidebar'
+import { Calendar, ChevronUp, Home, Inbox, Search, Settings, User2 } from 'lucide-react'
 
+/**
+ * A composable, themeable and customizable sidebar component.
+ */
 const meta = {
   title: 'Components/Sidebar',
   component: Sidebar,
-  parameters: { layout: 'fullscreen' },
   tags: ['autodocs'],
   argTypes: {
-    side: { control: 'radio', options: ['left', 'right'] },
-    variant: { control: 'radio', options: ['sidebar', 'floating', 'inset'] },
-    collapsible: { control: 'radio', options: ['offcanvas', 'icon', 'none'] },
+    side: {
+      options: ['left', 'right'],
+      control: { type: 'radio' },
+    },
+    variant: {
+      options: ['sidebar', 'floating', 'inset'],
+      control: { type: 'radio' },
+    },
+    collapsible: {
+      options: ['offcanvas', 'icon', 'none'],
+      control: { type: 'radio' },
+    },
   },
   args: {
     side: 'left',
     variant: 'sidebar',
-    collapsible: 'offcanvas',
+    collapsible: 'icon',
+  },
+  parameters: {
+    layout: 'fullscreen',
   },
   decorators: [
     (Story) => (
-      <div className="h-[500px] w-full">
+      <SidebarProvider>
         <Story />
-      </div>
+        <section className="m-4">
+          <SidebarTrigger />
+          <div className="size-full" />
+        </section>
+      </SidebarProvider>
     ),
   ],
 } satisfies Meta<typeof Sidebar>
 
 export default meta
-type Story = StoryObj<typeof meta>
 
-const navItems = [
-  { icon: HomeIcon, label: 'Home' },
-  { icon: LayoutDashboardIcon, label: 'Dashboard' },
-  { icon: BarChart2Icon, label: 'Analytics' },
-  { icon: UsersIcon, label: 'Users' },
-  { icon: FileTextIcon, label: 'Documents' },
+type Story = StoryObj<typeof Sidebar>
+
+// Menu items.
+const items = [
+  {
+    title: 'Home',
+    url: '#',
+    icon: Home,
+  },
+  {
+    title: 'Inbox',
+    url: '#',
+    icon: Inbox,
+  },
+  {
+    title: 'Calendar',
+    url: '#',
+    icon: Calendar,
+  },
+  {
+    title: 'Search',
+    url: '#',
+    icon: Search,
+  },
+  {
+    title: 'Settings',
+    url: '#',
+    icon: Settings,
+  },
 ]
 
-/** Default sidebar with navigation items and a trigger button. */
-export const Default: Story = {
+/**
+ * A simple sidebar with a group of menu items.
+ */
+export const Simple: Story = {
   render: (args) => (
-    <SidebarProvider>
-      <Sidebar {...args}>
-        <SidebarHeader className="px-4 py-3 font-semibold text-sm">Packery UI</SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {navItems.map(({ icon: Icon, label }) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton>
-                      <Icon />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-        <SidebarFooter className="px-4 py-3">
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton>
-                <SettingsIcon />
-                <span>Settings</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-12 items-center gap-2 border-b px-4">
-          <SidebarTrigger />
-          <span className="text-sm font-medium">Page Content</span>
-        </header>
-        <main className="p-6 text-sm text-muted-foreground">
-          Main content area. Toggle the sidebar with the trigger button.
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <Sidebar {...args}>
+      <SidebarHeader />
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Application</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {items.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton render={(props) => <a href={item.url} {...props} />}>
+                    <item.icon />
+                    <span>{item.title}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter />
+    </Sidebar>
   ),
 }
 
-/** Icon-collapsible sidebar — collapses to icon-only strip. */
-export const IconCollapsible: Story = {
-  args: { collapsible: 'icon' },
+/**
+ * A simple sidebar with a footer menu item.
+ */
+export const Footer: Story = {
   render: (args) => (
-    <SidebarProvider>
-      <Sidebar {...args}>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {navItems.map(({ icon: Icon, label }) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton tooltip={label}>
-                      <Icon />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-12 items-center gap-2 border-b px-4">
-          <SidebarTrigger />
-          <span className="text-sm font-medium">Icon Collapsible</span>
-        </header>
-        <main className="p-6 text-sm text-muted-foreground">
-          Collapse the sidebar to see icon-only mode with tooltips.
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <Sidebar {...args}>
+      <SidebarHeader />
+      <SidebarContent />
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<SidebarMenuButton />}>
+                <User2 /> Username
+                <ChevronUp className="ml-auto" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" className="w-(--anchor-width)">
+                <DropdownMenuItem>
+                  <span>Account</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <span>Billing</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <span>Sign out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
   ),
 }
 
-/** Floating sidebar variant — appears as a floating panel. */
-export const Floating: Story = {
-  args: { variant: 'floating' },
-  render: (args) => (
-    <SidebarProvider>
-      <Sidebar {...args}>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {navItems.map(({ icon: Icon, label }) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton>
-                      <Icon />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-12 items-center gap-2 border-b px-4">
-          <SidebarTrigger />
-          <span className="text-sm font-medium">Floating Sidebar</span>
-        </header>
-        <main className="p-6 text-sm text-muted-foreground">
-          The sidebar floats over the content area.
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
-  ),
-}
+export const ShouldCloseOpen: Story = {
+  ...Simple,
+  name: 'when clicking the trigger, should close and open the sidebar',
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, step }) => {
+    const sidebarBtn = await canvas.findByRole('button', {
+      name: /toggle/i,
+    })
+    await step('close the sidebar', async () => {
+      await userEvent.click(sidebarBtn)
+    })
 
-/** Right-side sidebar. */
-export const RightSide: Story = {
-  args: { side: 'right' },
-  render: (args) => (
-    <SidebarProvider>
-      <SidebarInset>
-        <header className="flex h-12 items-center justify-between border-b px-4">
-          <span className="text-sm font-medium">Right Sidebar</span>
-          <SidebarTrigger />
-        </header>
-        <main className="p-6 text-sm text-muted-foreground">
-          The sidebar is anchored to the right side.
-        </main>
-      </SidebarInset>
-      <Sidebar {...args}>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Details</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {navItems.slice(0, 3).map(({ icon: Icon, label }) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton>
-                      <Icon />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-    </SidebarProvider>
-  ),
-}
-
-/** Active item highlighted — shows isActive state. */
-export const WithActiveItem: Story = {
-  render: (args) => (
-    <SidebarProvider>
-      <Sidebar {...args}>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {navItems.map(({ icon: Icon, label }, i) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton isActive={i === 1}>
-                      <Icon />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-12 items-center gap-2 border-b px-4">
-          <SidebarTrigger />
-          <span className="text-sm font-medium">Dashboard</span>
-        </header>
-        <main className="p-6 text-sm text-muted-foreground">Dashboard is the active route.</main>
-      </SidebarInset>
-    </SidebarProvider>
-  ),
+    await step('reopen the sidebar', async () => {
+      await userEvent.click(sidebarBtn)
+    })
+  },
 }
