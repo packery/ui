@@ -78,3 +78,20 @@ export const WithText: Story = {
     </Toggle>
   ),
 }
+
+/** Composed toolbar with three formatting toggles. */
+export const Toolbar: Story = {
+  render: () => (
+    <div className="flex items-center gap-1 rounded-md border p-1">
+      <Toggle aria-label="Toggle bold" size="sm">
+        <BoldIcon className="size-4" />
+      </Toggle>
+      <Toggle aria-label="Toggle italic" size="sm">
+        <ItalicIcon className="size-4" />
+      </Toggle>
+      <Toggle aria-label="Toggle underline" size="sm">
+        <UnderlineIcon className="size-4" />
+      </Toggle>
+    </div>
+  ),
+}

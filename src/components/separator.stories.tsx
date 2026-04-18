@@ -40,3 +40,26 @@ export const Vertical: Story = {
     </div>
   ),
 }
+
+/** Navigation bar with vertical separators between links. */
+export const NavigationBar: Story = {
+  render: () => (
+    <nav className="flex h-10 items-center gap-4 rounded-md border px-4">
+      <a className="text-sm font-medium hover:underline" href="#">
+        Home
+      </a>
+      <Separator orientation="vertical" className="h-5" />
+      <a className="text-sm font-medium hover:underline" href="#">
+        About
+      </a>
+      <Separator orientation="vertical" className="h-5" />
+      <a className="text-sm font-medium hover:underline" href="#">
+        Blog
+      </a>
+      <Separator orientation="vertical" className="h-5" />
+      <a className="text-sm font-medium hover:underline" href="#">
+        Contact
+      </a>
+    </nav>
+  ),
+}
