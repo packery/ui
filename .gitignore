@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+storybook-static/
+*.tgz
+
+# Logs
+*.log
+logs/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+.cursor/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Bun
+.bun/
+
+# Testing / coverage
+coverage/
+*.lcov
+.nyc_output/
+
+# Caches
+.cache/
+*.tsbuildinfo
