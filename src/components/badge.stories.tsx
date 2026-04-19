@@ -13,7 +13,7 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'secondary', 'destructive', 'outline'],
+      options: ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'],
     },
     children: {
       control: 'text',
@@ -65,5 +65,23 @@ export const Destructive: Story = {
 export const Outline: Story = {
   args: {
     variant: 'outline',
+  },
+}
+
+/**
+ * Use the `ghost` badge for subtle, minimal emphasis.
+ */
+export const Ghost: Story = {
+  args: {
+    variant: 'ghost',
+  },
+}
+
+/**
+ * Use the `link` badge for clickable badges that appear as links.
+ */
+export const Link: Story = {
+  args: {
+    variant: 'link',
   },
 }

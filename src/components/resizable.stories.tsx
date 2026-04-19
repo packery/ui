@@ -11,12 +11,12 @@ const meta: Meta<typeof ResizablePanelGroup> = {
   component: ResizablePanelGroup,
   tags: ['autodocs'],
   argTypes: {
-    onLayoutChange: {
+    onLayout: {
       control: false,
     },
   },
   args: {
-    onLayoutChange: fn(),
+    onLayout: fn(),
     className: 'max-w-96 rounded-lg border',
     orientation: 'horizontal',
   },

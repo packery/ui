@@ -12,14 +12,21 @@ const meta = {
   title: 'Components/Tabs',
   component: Tabs,
   tags: ['autodocs'],
-  argTypes: {},
+  argTypes: {
+    variant: {
+      control: 'select',
+      options: ['default', 'line'],
+      description: 'The visual style variant of the tabs list',
+    },
+  },
   args: {
     defaultValue: 'account',
     className: 'w-96',
+    variant: 'default',
   },
   render: (args) => (
-    <Tabs {...args}>
-      <TabsList className="grid grid-cols-2">
+    <Tabs defaultValue={args.defaultValue} className={args.className}>
+      <TabsList variant={args.variant} className="grid grid-cols-2">
         <TabsTrigger value="account">Account</TabsTrigger>
         <TabsTrigger value="password">Password</TabsTrigger>
       </TabsList>
@@ -40,6 +47,15 @@ type Story = StoryObj<typeof meta>
  * The default form of the tabs.
  */
 export const Default: Story = {}
+
+/**
+ * Use the `line` variant for a minimal tab style with an underline indicator.
+ */
+export const Line: Story = {
+  args: {
+    variant: 'line',
+  },
+}
 
 export const ShouldChangeTabs: Story = {
   name: 'when clicking a tab, should change the content',

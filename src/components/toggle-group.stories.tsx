@@ -1,6 +1,5 @@
-// Replace nextjs-vite with the name of your framework
 import type { Meta, StoryObj } from '@storybook/react'
-import { Bold, Italic, Underline } from 'lucide-react'
+import { Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight } from 'lucide-react'
 
 import { ToggleGroup, ToggleGroupItem } from './toggle-group'
 
@@ -12,15 +11,35 @@ const meta = {
   component: ToggleGroup,
   tags: ['autodocs'],
   argTypes: {
-    multiple: {
-      options: [true, false],
-      control: { type: 'radio' },
+    variant: {
+      control: 'select',
+      options: ['default', 'outline'],
+      description: 'The visual style variant of the toggle group',
+    },
+    size: {
+      control: 'select',
+      options: ['default', 'sm', 'lg'],
+      description: 'The size of the toggle buttons',
+    },
+    orientation: {
+      control: 'select',
+      options: ['horizontal', 'vertical'],
+      description: 'The orientation of the toggle group',
+    },
+    spacing: {
+      control: 'number',
+      description: 'The spacing between toggle items (in Tailwind spacing units)',
+    },
+    disabled: {
+      control: 'boolean',
+      description: 'Whether the toggle group is disabled',
     },
   },
   args: {
     variant: 'default',
     size: 'default',
-    multiple: true,
+    orientation: 'horizontal',
+    spacing: 0,
     disabled: false,
   },
   render: (args) => (
@@ -61,16 +80,6 @@ export const Outline: Story = {
 }
 
 /**
- * Use the `single` type to create exclusive selection within the button
- * group, allowing only one button to be active at a time.
- */
-export const Single: Story = {
-  args: {
-    multiple: false,
-  },
-}
-
-/**
  * Use the `sm` size for a compact version of the button group, featuring
  * smaller buttons for spaces with limited real estate.
  */
@@ -91,10 +100,52 @@ export const Large: Story = {
 }
 
 /**
- * Add the `disabled` prop to a button to prevent interactions.
+ * Use the `vertical` orientation to stack buttons vertically.
+ */
+export const Vertical: Story = {
+  args: {
+    orientation: 'vertical',
+  },
+}
+
+/**
+ * Use the `spacing` prop to add gaps between toggle items.
+ */
+export const WithSpacing: Story = {
+  args: {
+    spacing: 2,
+  },
+}
+
+/**
+ * Add the `disabled` prop to prevent interactions.
  */
 export const Disabled: Story = {
   args: {
     disabled: true,
   },
+}
+
+/**
+ * Vertical orientation with outline variant and spacing.
+ */
+export const VerticalOutlineWithSpacing: Story = {
+  args: {
+    variant: 'outline',
+    orientation: 'vertical',
+    spacing: 1,
+  },
+  render: (args) => (
+    <ToggleGroup {...args}>
+      <ToggleGroupItem value="left" aria-label="Align left">
+        <AlignLeft className="h-4 w-4" />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="center" aria-label="Align center">
+        <AlignCenter className="h-4 w-4" />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="right" aria-label="Align right">
+        <AlignRight className="h-4 w-4" />
+      </ToggleGroupItem>
+    </ToggleGroup>
+  ),
 }
