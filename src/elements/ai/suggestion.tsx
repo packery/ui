@@ -1,10 +1,11 @@
 'use client'
 
+import type { ComponentProps } from 'react'
+import { useCallback } from 'react'
+
 import { Button } from '#/components/button'
 import { ScrollArea, ScrollBar } from '#/components/scroll-area'
 import { cn } from '#/lib/utils'
-import type { ComponentProps } from 'react'
-import { useCallback } from 'react'
 
 export type SuggestionsProps = ComponentProps<typeof ScrollArea>
 

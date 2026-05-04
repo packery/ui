@@ -1,9 +1,14 @@
 'use client'
 
+import type { ComponentProps, HTMLAttributes, ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo } from 'react'
+
+import type { FileUIPart, SourceDocumentUIPart } from 'ai'
+
 import { Button } from '#/components/button'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '#/components/hover-card'
 import { cn } from '#/lib/utils'
-import type { FileUIPart, SourceDocumentUIPart } from 'ai'
+
 import {
   FileTextIcon,
   GlobeIcon,
@@ -13,8 +18,6 @@ import {
   VideoIcon,
   XIcon,
 } from 'lucide-react'
-import type { ComponentProps, HTMLAttributes, ReactNode } from 'react'
-import { createContext, useCallback, useContext, useMemo } from 'react'
 
 // ============================================================================
 // Types
@@ -119,8 +122,13 @@ const AttachmentContext = createContext<AttachmentContextValue | null>(null)
 // Hooks
 // ============================================================================
 
-export const useAttachmentsContext = () =>
-  useContext(AttachmentsContext) ?? { variant: 'grid' as const }
+export const useAttachmentsContext = () => {
+  const ctx = useContext(AttachmentsContext)
+  if (!ctx) {
+    throw new Error('Attachment components must be used within <Attachments>')
+  }
+  return ctx
+}
 
 export const useAttachmentContext = () => {
   const ctx = useContext(AttachmentContext)
@@ -252,6 +260,7 @@ export const AttachmentPreview = ({
         variant === 'list' && 'size-12 rounded bg-muted',
         className,
       )}
+      data-slot="attachment-preview"
       {...props}
     >
       {renderContent()}
@@ -280,7 +289,7 @@ export const AttachmentInfo = ({
   }
 
   return (
-    <div className={cn('min-w-0 flex-1', className)} {...props}>
+    <div className={cn('min-w-0 flex-1', className)} data-slot="attachment-info" {...props}>
       <span className="block truncate">{label}</span>
       {showMediaType && data.mediaType && (
         <span className="block truncate text-muted-foreground text-xs">{data.mediaType}</span>
@@ -386,6 +395,7 @@ export type AttachmentEmptyProps = HTMLAttributes<HTMLDivElement>
 export const AttachmentEmpty = ({ className, children, ...props }: AttachmentEmptyProps) => (
   <div
     className={cn('flex items-center justify-center p-4 text-muted-foreground text-sm', className)}
+    data-slot="attachment-empty"
     {...props}
   >
     {children ?? 'No attachments'}

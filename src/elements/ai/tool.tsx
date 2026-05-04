@@ -1,9 +1,14 @@
 'use client'
 
+import { isValidElement } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+
+import type { DynamicToolUIPart, ToolUIPart } from 'ai'
+
 import { Badge } from '#/components/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#/components/collapsible'
 import { cn } from '#/lib/utils'
-import type { DynamicToolUIPart, ToolUIPart } from 'ai'
+
 import {
   CheckCircleIcon,
   ChevronDownIcon,
@@ -12,8 +17,6 @@ import {
   WrenchIcon,
   XCircleIcon,
 } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
-import { isValidElement } from 'react'
 
 import { CodeBlock } from './code-block'
 
@@ -62,7 +65,7 @@ const statusIcons: Record<ToolPart['state'], ReactNode> = {
 }
 
 export const getStatusBadge = (status: ToolPart['state']) => (
-  <Badge className="gap-1.5 rounded-full text-xs" data-slot="tool-status" variant="secondary">
+  <Badge className="gap-1.5 rounded-full text-xs" data-slot="get-status-badge" variant="secondary">
     {statusIcons[status]}
     {statusLabels[status]}
   </Badge>
@@ -81,7 +84,7 @@ export const ToolHeader = ({
   return (
     <CollapsibleTrigger
       className={cn('flex w-full items-center justify-between gap-4 p-3', className)}
-      data-slot="tool-trigger"
+      data-slot="tool-header"
       {...props}
     >
       <div className="flex items-center gap-2">
@@ -112,7 +115,7 @@ export type ToolInputProps = ComponentProps<'div'> & {
 }
 
 export const ToolInput = ({ className, input, ...props }: ToolInputProps) => (
-  <div className={cn('space-y-2 overflow-hidden', className)} {...props}>
+  <div className={cn('space-y-2 overflow-hidden', className)} data-slot="tool-input" {...props}>
     <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
       Parameters
     </h4>
@@ -141,7 +144,7 @@ export const ToolOutput = ({ className, output, errorText, ...props }: ToolOutpu
   }
 
   return (
-    <div className={cn('space-y-2', className)} {...props}>
+    <div className={cn('space-y-2', className)} data-slot="tool-output" {...props}>
       <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
         {errorText ? 'Error' : 'Result'}
       </h4>

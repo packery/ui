@@ -1,11 +1,12 @@
 'use client'
 
+import { type ComponentProps, type ReactNode, createContext, useContext, useMemo } from 'react'
+
+import type { ToolUIPart } from 'ai'
+
 import { Alert, AlertDescription } from '#/components/alert'
 import { Button } from '#/components/button'
 import { cn } from '#/lib/utils'
-import type { ToolUIPart } from 'ai'
-import type { ComponentProps, ReactNode } from 'react'
-import { createContext, useContext, useMemo } from 'react'
 
 type ToolUIPartApproval =
   | {
@@ -74,7 +75,7 @@ export const Confirmation = ({ className, approval, state, ...props }: Confirmat
 export type ConfirmationTitleProps = ComponentProps<typeof AlertDescription>
 
 export const ConfirmationTitle = ({ className, ...props }: ConfirmationTitleProps) => (
-  <AlertDescription className={cn('inline', className)} {...props} />
+  <AlertDescription className={cn('inline', className)} data-slot="confirmation-title" {...props} />
 )
 
 export interface ConfirmationRequestProps {
@@ -150,5 +151,5 @@ export const ConfirmationActions = ({ className, ...props }: ConfirmationActions
 export type ConfirmationActionProps = ComponentProps<typeof Button>
 
 export const ConfirmationAction = (props: ConfirmationActionProps) => (
-  <Button className="h-8 px-3 text-sm" type="button" {...props} />
+  <Button className="h-8 px-3 text-sm" type="button" data-slot="confirmation-action" {...props} />
 )

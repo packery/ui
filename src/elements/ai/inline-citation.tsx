@@ -1,13 +1,22 @@
 'use client'
 
+import {
+  type ComponentProps,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
+
+import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
+
 import { Badge } from '#/components/badge'
 import type { CarouselApi } from '#/components/carousel'
 import { Carousel, CarouselContent, CarouselItem } from '#/components/carousel'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '#/components/hover-card'
 import { cn } from '#/lib/utils'
-import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
-import type { ComponentProps } from 'react'
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
 export type InlineCitationProps = ComponentProps<'span'>
 
@@ -22,13 +31,17 @@ export const InlineCitation = ({ className, ...props }: InlineCitationProps) => 
 export type InlineCitationTextProps = ComponentProps<'span'>
 
 export const InlineCitationText = ({ className, ...props }: InlineCitationTextProps) => (
-  <span className={cn('transition-colors group-hover:bg-accent', className)} {...props} />
+  <span
+    className={cn('transition-colors group-hover:bg-accent', className)}
+    data-slot="inline-citation-text"
+    {...props}
+  />
 )
 
 export type InlineCitationCardProps = ComponentProps<typeof HoverCard>
 
 export const InlineCitationCard = (props: InlineCitationCardProps) => (
-  <HoverCard closeDelay={0} openDelay={0} {...props} />
+  <HoverCard closeDelay={0} data-slot="inline-citation-card" openDelay={0} {...props} />
 )
 
 export type InlineCitationCardTriggerProps = ComponentProps<typeof Badge> & {
@@ -56,14 +69,21 @@ export const InlineCitationCardTrigger = ({
 export type InlineCitationCardBodyProps = ComponentProps<'div'>
 
 export const InlineCitationCardBody = ({ className, ...props }: InlineCitationCardBodyProps) => (
-  <HoverCardContent className={cn('relative w-80 p-0', className)} {...props} />
+  <HoverCardContent
+    className={cn('relative w-80 p-0', className)}
+    data-slot="inline-citation-card-body"
+    {...props}
+  />
 )
 
-const CarouselApiContext = createContext<CarouselApi | undefined>(undefined)
+const CarouselApiContext = createContext<{ api: CarouselApi | undefined } | null>(null)
 
 const useCarouselApi = () => {
   const context = useContext(CarouselApiContext)
-  return context
+  if (context === null) {
+    throw new Error('useCarouselApi must be used within an InlineCitationCarousel')
+  }
+  return context.api
 }
 
 export type InlineCitationCarouselProps = ComponentProps<typeof Carousel>
@@ -75,9 +95,16 @@ export const InlineCitationCarousel = ({
 }: InlineCitationCarouselProps) => {
   const [api, setApi] = useState<CarouselApi>()
 
+  const value = useMemo(() => ({ api }), [api])
+
   return (
-    <CarouselApiContext.Provider value={api}>
-      <Carousel className={cn('w-full', className)} setApi={setApi} {...props}>
+    <CarouselApiContext.Provider value={value}>
+      <Carousel
+        className={cn('w-full', className)}
+        data-slot="inline-citation-carousel"
+        setApi={setApi}
+        {...props}
+      >
         {children}
       </Carousel>
     </CarouselApiContext.Provider>
@@ -87,7 +114,7 @@ export const InlineCitationCarousel = ({
 export type InlineCitationCarouselContentProps = ComponentProps<'div'>
 
 export const InlineCitationCarouselContent = (props: InlineCitationCarouselContentProps) => (
-  <CarouselContent {...props} />
+  <CarouselContent data-slot="inline-citation-carousel-content" {...props} />
 )
 
 export type InlineCitationCarouselItemProps = ComponentProps<'div'>
@@ -96,7 +123,11 @@ export const InlineCitationCarouselItem = ({
   className,
   ...props
 }: InlineCitationCarouselItemProps) => (
-  <CarouselItem className={cn('w-full space-y-2 p-4 ps-8', className)} {...props} />
+  <CarouselItem
+    className={cn('w-full space-y-2 p-4 ps-8', className)}
+    data-slot="inline-citation-carousel-item"
+    {...props}
+  />
 )
 
 export type InlineCitationCarouselHeaderProps = ComponentProps<'div'>
@@ -110,6 +141,7 @@ export const InlineCitationCarouselHeader = ({
       'flex items-center justify-between gap-2 rounded-t-md bg-secondary p-2',
       className,
     )}
+    data-slot="inline-citation-carousel-header"
     {...props}
   />
 )
@@ -153,6 +185,7 @@ export const InlineCitationCarouselIndex = ({
         'flex flex-1 items-center justify-end px-3 py-1 text-muted-foreground text-xs',
         className,
       )}
+      data-slot="inline-citation-carousel-index"
       {...props}
     >
       {children ?? `${current}/${count}`}
@@ -178,6 +211,7 @@ export const InlineCitationCarouselPrev = ({
     <button
       aria-label="Previous"
       className={cn('shrink-0', className)}
+      data-slot="inline-citation-carousel-prev"
       onClick={handleClick}
       type="button"
       {...props}
@@ -205,6 +239,7 @@ export const InlineCitationCarouselNext = ({
     <button
       aria-label="Next"
       className={cn('shrink-0', className)}
+      data-slot="inline-citation-carousel-next"
       onClick={handleClick}
       type="button"
       {...props}
@@ -228,7 +263,7 @@ export const InlineCitationSource = ({
   children,
   ...props
 }: InlineCitationSourceProps) => (
-  <div className={cn('space-y-1', className)} {...props}>
+  <div className={cn('space-y-1', className)} data-slot="inline-citation-source" {...props}>
     {title && <h4 className="truncate font-medium text-sm leading-tight">{title}</h4>}
     {url && <p className="truncate break-all text-muted-foreground text-xs">{url}</p>}
     {description && (
@@ -247,6 +282,7 @@ export const InlineCitationQuote = ({
 }: InlineCitationQuoteProps) => (
   <blockquote
     className={cn('border-muted border-s-2 ps-3 text-muted-foreground text-sm italic', className)}
+    data-slot="inline-citation-quote"
     {...props}
   >
     {children}

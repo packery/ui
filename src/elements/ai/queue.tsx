@@ -1,11 +1,13 @@
 'use client'
 
+import type { ComponentProps } from 'react'
+
 import { Button } from '#/components/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#/components/collapsible'
 import { ScrollArea } from '#/components/scroll-area'
 import { cn } from '#/lib/utils'
+
 import { ChevronDownIcon, PaperclipIcon } from 'lucide-react'
-import type { ComponentProps } from 'react'
 
 export interface QueueMessagePart {
   type: string
@@ -57,6 +59,7 @@ export const QueueItemIndicator = ({
         : 'border-muted-foreground/50',
       className,
     )}
+    data-slot="queue-item-indicator"
     {...props}
   />
 )
@@ -76,6 +79,7 @@ export const QueueItemContent = ({
       completed ? 'text-muted-foreground/50 line-through' : 'text-muted-foreground',
       className,
     )}
+    data-slot="queue-item-content"
     {...props}
   />
 )
@@ -95,6 +99,7 @@ export const QueueItemDescription = ({
       completed ? 'text-muted-foreground/40 line-through' : 'text-muted-foreground',
       className,
     )}
+    data-slot="queue-item-description"
     {...props}
   />
 )
@@ -102,7 +107,7 @@ export const QueueItemDescription = ({
 export type QueueItemActionsProps = ComponentProps<'div'>
 
 export const QueueItemActions = ({ className, ...props }: QueueItemActionsProps) => (
-  <div className={cn('flex gap-1', className)} {...props} />
+  <div className={cn('flex gap-1', className)} data-slot="queue-item-actions" {...props} />
 )
 
 export type QueueItemActionProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size'>
@@ -113,6 +118,7 @@ export const QueueItemAction = ({ className, ...props }: QueueItemActionProps) =
       'size-auto rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted-foreground/10 hover:text-foreground group-hover:opacity-100',
       className,
     )}
+    data-slot="queue-item-action"
     size="icon"
     type="button"
     variant="ghost"
@@ -123,7 +129,11 @@ export const QueueItemAction = ({ className, ...props }: QueueItemActionProps) =
 export type QueueItemAttachmentProps = ComponentProps<'div'>
 
 export const QueueItemAttachment = ({ className, ...props }: QueueItemAttachmentProps) => (
-  <div className={cn('mt-1 flex flex-wrap gap-2', className)} {...props} />
+  <div
+    className={cn('mt-1 flex flex-wrap gap-2', className)}
+    data-slot="queue-item-attachment"
+    {...props}
+  />
 )
 
 export type QueueItemImageProps = ComponentProps<'img'>
@@ -132,6 +142,7 @@ export const QueueItemImage = ({ className, ...props }: QueueItemImageProps) => 
   <img
     alt=""
     className={cn('h-8 w-8 rounded border object-cover', className)}
+    data-slot="queue-item-image"
     height={32}
     width={32}
     {...props}
@@ -143,6 +154,7 @@ export type QueueItemFileProps = ComponentProps<'span'>
 export const QueueItemFile = ({ children, className, ...props }: QueueItemFileProps) => (
   <span
     className={cn('flex items-center gap-1 rounded border bg-muted px-2 py-1 text-xs', className)}
+    data-slot="queue-item-file"
     {...props}
   >
     <PaperclipIcon size={12} />
@@ -153,7 +165,7 @@ export const QueueItemFile = ({ children, className, ...props }: QueueItemFilePr
 export type QueueListProps = ComponentProps<typeof ScrollArea>
 
 export const QueueList = ({ children, className, ...props }: QueueListProps) => (
-  <ScrollArea className={cn('mt-2 -mb-1', className)} {...props}>
+  <ScrollArea className={cn('mt-2 -mb-1', className)} data-slot="queue-list" {...props}>
     <div className="max-h-40 pe-4">
       <ul>{children}</ul>
     </div>
@@ -164,7 +176,12 @@ export const QueueList = ({ children, className, ...props }: QueueListProps) => 
 export type QueueSectionProps = ComponentProps<typeof Collapsible>
 
 export const QueueSection = ({ className, defaultOpen = true, ...props }: QueueSectionProps) => (
-  <Collapsible className={cn(className)} defaultOpen={defaultOpen} {...props} />
+  <Collapsible
+    className={cn(className)}
+    data-slot="queue-section"
+    defaultOpen={defaultOpen}
+    {...props}
+  />
 )
 
 // QueueSectionTrigger - section header/trigger
@@ -181,6 +198,7 @@ export const QueueSectionTrigger = ({
         'group flex w-full items-center justify-between rounded-md bg-muted/40 px-3 py-2 text-start font-medium text-muted-foreground text-sm transition-colors hover:bg-muted',
         className,
       )}
+      data-slot="queue-section-trigger"
       type="button"
       {...props}
     >
@@ -203,7 +221,11 @@ export const QueueSectionLabel = ({
   className,
   ...props
 }: QueueSectionLabelProps) => (
-  <span className={cn('flex items-center gap-2', className)} {...props}>
+  <span
+    className={cn('flex items-center gap-2', className)}
+    data-slot="queue-section-label"
+    {...props}
+  >
     <ChevronDownIcon className="size-4 transition-transform group-data-[state=closed]:-rotate-90" />
     {icon}
     <span>
@@ -216,7 +238,7 @@ export const QueueSectionLabel = ({
 export type QueueSectionContentProps = ComponentProps<typeof CollapsibleContent>
 
 export const QueueSectionContent = ({ className, ...props }: QueueSectionContentProps) => (
-  <CollapsibleContent className={cn(className)} {...props} />
+  <CollapsibleContent className={cn(className)} data-slot="queue-section-content" {...props} />
 )
 
 export type QueueProps = ComponentProps<'div'>

@@ -1,18 +1,32 @@
 'use client'
 
-import { Button } from '#/components/button'
-import { ButtonGroup, ButtonGroupText } from '#/components/button-group'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '#/components/tooltip'
-import { cn } from '#/lib/utils'
+import {
+  type ComponentProps,
+  type HTMLAttributes,
+  type ReactElement,
+  createContext,
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
+
+import type { UIMessage } from 'ai'
+
+import { Streamdown } from 'streamdown'
 import { cjk } from '@streamdown/cjk'
 import { code } from '@streamdown/code'
 import { math } from '@streamdown/math'
 import { mermaid } from '@streamdown/mermaid'
-import type { UIMessage } from 'ai'
+
+import { Button } from '#/components/button'
+import { ButtonGroup, ButtonGroupText } from '#/components/button-group'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '#/components/tooltip'
+import { cn } from '#/lib/utils'
+
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
-import type { ComponentProps, HTMLAttributes, ReactElement } from 'react'
-import { createContext, memo, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { Streamdown } from 'streamdown'
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
   from: UIMessage['role']
@@ -186,6 +200,7 @@ export const MessageBranchContent = ({ children, ...props }: MessageBranchConten
         'grid gap-2 overflow-hidden [&>div]:pb-0',
         index === currentBranch ? 'block' : 'hidden',
       )}
+      data-slot="message-branch-content"
       key={branch.key}
       {...props}
     >
@@ -292,7 +307,11 @@ MessageResponse.displayName = 'MessageResponse'
 export type MessageToolbarProps = ComponentProps<'div'>
 
 export const MessageToolbar = ({ className, children, ...props }: MessageToolbarProps) => (
-  <div className={cn('mt-4 flex w-full items-center justify-between gap-4', className)} {...props}>
+  <div
+    className={cn('mt-4 flex w-full items-center justify-between gap-4', className)}
+    data-slot="message-toolbar"
+    {...props}
+  >
     {children}
   </div>
 )

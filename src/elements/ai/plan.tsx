@@ -1,5 +1,7 @@
 'use client'
 
+import { type ComponentProps, createContext, useContext, useMemo } from 'react'
+
 import { Button } from '#/components/button'
 import {
   Card,
@@ -12,9 +14,8 @@ import {
 } from '#/components/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#/components/collapsible'
 import { cn } from '#/lib/utils'
+
 import { ChevronsUpDownIcon } from 'lucide-react'
-import type { ComponentProps } from 'react'
-import { createContext, useContext, useMemo } from 'react'
 
 import { Shimmer } from './shimmer'
 

@@ -1,15 +1,8 @@
 'use client'
 
-import { useControllableState } from '@radix-ui/react-use-controllable-state'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#/components/collapsible'
-import { cn } from '#/lib/utils'
-import { cjk } from '@streamdown/cjk'
-import { code } from '@streamdown/code'
-import { math } from '@streamdown/math'
-import { mermaid } from '@streamdown/mermaid'
-import { BrainIcon, ChevronDownIcon } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
 import {
+  type ComponentProps,
+  type ReactNode,
   createContext,
   memo,
   useCallback,
@@ -19,7 +12,19 @@ import {
   useRef,
   useState,
 } from 'react'
+
+import { useControllableState } from '@radix-ui/react-use-controllable-state'
+
+import { cjk } from '@streamdown/cjk'
+import { code } from '@streamdown/code'
+import { math } from '@streamdown/math'
+import { mermaid } from '@streamdown/mermaid'
 import { Streamdown } from 'streamdown'
+
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#/components/collapsible'
+import { cn } from '#/lib/utils'
+
+import { BrainIcon, ChevronDownIcon } from 'lucide-react'
 
 import { Shimmer } from './shimmer'
 

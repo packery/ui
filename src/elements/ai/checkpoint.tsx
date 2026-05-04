@@ -1,12 +1,14 @@
 'use client'
 
+import { type ComponentProps, type HTMLAttributes } from 'react'
+
 import { Button } from '#/components/button'
 import { Separator } from '#/components/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip'
 import { cn } from '#/lib/utils'
+
 import type { LucideProps } from 'lucide-react'
 import { BookmarkIcon } from 'lucide-react'
-import type { ComponentProps, HTMLAttributes } from 'react'
 
 export type CheckpointProps = HTMLAttributes<HTMLDivElement>
 

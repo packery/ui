@@ -1,14 +1,17 @@
 'use client'
 
+import { type ComponentProps } from 'react'
+
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#/components/collapsible'
 import { cn } from '#/lib/utils'
+
 import { ChevronDownIcon, SearchIcon } from 'lucide-react'
-import type { ComponentProps } from 'react'
 
 export type TaskItemFileProps = ComponentProps<'div'>
 
 export const TaskItemFile = ({ children, className, ...props }: TaskItemFileProps) => (
   <div
+    data-slot="task-item-file"
     className={cn(
       'inline-flex items-center gap-1 rounded-md border bg-secondary px-1.5 py-0.5 text-foreground text-xs',
       className,
@@ -38,7 +41,12 @@ export type TaskTriggerProps = ComponentProps<typeof CollapsibleTrigger> & {
 }
 
 export const TaskTrigger = ({ children, className, title, ...props }: TaskTriggerProps) => (
-  <CollapsibleTrigger asChild className={cn('group', className)} data-slot="task-status" {...props}>
+  <CollapsibleTrigger
+    asChild
+    className={cn('group', className)}
+    data-slot="task-trigger"
+    {...props}
+  >
     {children ?? (
       <div className="flex w-full cursor-pointer items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-foreground">
         <SearchIcon className="size-4" />
@@ -53,6 +61,7 @@ export type TaskContentProps = ComponentProps<typeof CollapsibleContent>
 
 export const TaskContent = ({ children, className, ...props }: TaskContentProps) => (
   <CollapsibleContent
+    data-slot="task-content"
     className={cn(
       'data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 text-popover-foreground outline-none data-[state=closed]:animate-out data-[state=open]:animate-in',
       className,

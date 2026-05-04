@@ -1,5 +1,7 @@
 'use client'
 
+import { type ComponentProps, type ReactNode } from 'react'
+
 import {
   Command,
   CommandDialog,
@@ -13,7 +15,6 @@ import {
 } from '#/components/command'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '#/components/dialog'
 import { cn } from '#/lib/utils'
-import type { ComponentProps, ReactNode } from 'react'
 
 export type ModelSelectorProps = ComponentProps<typeof Dialog>
 
@@ -50,40 +51,54 @@ export const ModelSelectorContent = ({
 
 export type ModelSelectorDialogProps = ComponentProps<typeof CommandDialog>
 
-export const ModelSelectorDialog = (props: ModelSelectorDialogProps) => <CommandDialog {...props} />
+export const ModelSelectorDialog = (props: ModelSelectorDialogProps) => (
+  <CommandDialog data-slot="model-selector-dialog" {...props} />
+)
 
 export type ModelSelectorInputProps = ComponentProps<typeof CommandInput>
 
 export const ModelSelectorInput = ({ className, ...props }: ModelSelectorInputProps) => (
-  <CommandInput className={cn('h-auto py-3.5', className)} {...props} />
+  <CommandInput
+    className={cn('h-auto py-3.5', className)}
+    data-slot="model-selector-input"
+    {...props}
+  />
 )
 
 export type ModelSelectorListProps = ComponentProps<typeof CommandList>
 
-export const ModelSelectorList = (props: ModelSelectorListProps) => <CommandList {...props} />
+export const ModelSelectorList = (props: ModelSelectorListProps) => (
+  <CommandList data-slot="model-selector-list" {...props} />
+)
 
 export type ModelSelectorEmptyProps = ComponentProps<typeof CommandEmpty>
 
-export const ModelSelectorEmpty = (props: ModelSelectorEmptyProps) => <CommandEmpty {...props} />
+export const ModelSelectorEmpty = (props: ModelSelectorEmptyProps) => (
+  <CommandEmpty data-slot="model-selector-empty" {...props} />
+)
 
 export type ModelSelectorGroupProps = ComponentProps<typeof CommandGroup>
 
-export const ModelSelectorGroup = (props: ModelSelectorGroupProps) => <CommandGroup {...props} />
+export const ModelSelectorGroup = (props: ModelSelectorGroupProps) => (
+  <CommandGroup data-slot="model-selector-group" {...props} />
+)
 
 export type ModelSelectorItemProps = ComponentProps<typeof CommandItem>
 
-export const ModelSelectorItem = (props: ModelSelectorItemProps) => <CommandItem {...props} />
+export const ModelSelectorItem = (props: ModelSelectorItemProps) => (
+  <CommandItem data-slot="model-selector-item" {...props} />
+)
 
 export type ModelSelectorShortcutProps = ComponentProps<typeof CommandShortcut>
 
 export const ModelSelectorShortcut = (props: ModelSelectorShortcutProps) => (
-  <CommandShortcut {...props} />
+  <CommandShortcut data-slot="model-selector-shortcut" {...props} />
 )
 
 export type ModelSelectorSeparatorProps = ComponentProps<typeof CommandSeparator>
 
 export const ModelSelectorSeparator = (props: ModelSelectorSeparatorProps) => (
-  <CommandSeparator {...props} />
+  <CommandSeparator data-slot="model-selector-separator" {...props} />
 )
 
 export type ModelSelectorLogoProps = Omit<ComponentProps<'img'>, 'src' | 'alt'> & {
@@ -153,6 +168,7 @@ export const ModelSelectorLogo = ({ provider, className, ...props }: ModelSelect
     {...props}
     alt={`${provider} logo`}
     className={cn('size-3 dark:invert', className)}
+    data-slot="model-selector-logo"
     height={12}
     src={`https://models.dev/logos/${provider}.svg`}
     width={12}
@@ -167,6 +183,7 @@ export const ModelSelectorLogoGroup = ({ className, ...props }: ModelSelectorLog
       'flex shrink-0 items-center -space-x-1 [&>img]:rounded-full [&>img]:bg-background [&>img]:p-px [&>img]:ring-1 dark:[&>img]:bg-foreground',
       className,
     )}
+    data-slot="model-selector-logo-group"
     {...props}
   />
 )
@@ -174,5 +191,9 @@ export const ModelSelectorLogoGroup = ({ className, ...props }: ModelSelectorLog
 export type ModelSelectorNameProps = ComponentProps<'span'>
 
 export const ModelSelectorName = ({ className, ...props }: ModelSelectorNameProps) => (
-  <span className={cn('flex-1 truncate text-start', className)} {...props} />
+  <span
+    className={cn('flex-1 truncate text-start', className)}
+    data-slot="model-selector-name"
+    {...props}
+  />
 )

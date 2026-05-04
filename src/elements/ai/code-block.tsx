@@ -1,9 +1,5 @@
 'use client'
 
-import { Button } from '#/components/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '#/components/select'
-import { cn } from '#/lib/utils'
-import { CheckIcon, CopyIcon } from 'lucide-react'
 import type { ComponentProps, CSSProperties, HTMLAttributes } from 'react'
 import {
   createContext,
@@ -15,8 +11,15 @@ import {
   useRef,
   useState,
 } from 'react'
+
 import type { BundledLanguage, BundledTheme, HighlighterGeneric, ThemedToken } from 'shiki'
 import { createHighlighter } from 'shiki'
+
+import { Button } from '#/components/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '#/components/select'
+import { cn } from '#/lib/utils'
+
+import { CheckIcon, CopyIcon } from 'lucide-react'
 
 // Shiki uses bitflags for font styles: 1=italic, 2=bold, 4=underline
 // oxlint-disable-next-line eslint(no-bitwise)
@@ -112,9 +115,15 @@ interface CodeBlockContextType {
 }
 
 // Context
-const CodeBlockContext = createContext<CodeBlockContextType>({
-  code: '',
-})
+const CodeBlockContext = createContext<CodeBlockContextType | null>(null)
+
+const useCodeBlockContext = () => {
+  const context = useContext(CodeBlockContext)
+  if (!context) {
+    throw new Error('CodeBlock components must be used within CodeBlock')
+  }
+  return context
+}
 
 // Highlighter cache (singleton per language)
 const highlighterCache = new Map<
@@ -292,6 +301,7 @@ export const CodeBlockContainer = ({
       'group relative w-full overflow-hidden rounded-md border bg-background text-foreground',
       className,
     )}
+    data-slot="code-block-container"
     data-language={language}
     style={{
       containIntrinsicSize: 'auto 200px',
@@ -324,7 +334,7 @@ export const CodeBlockTitle = ({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('flex items-center gap-2', className)} {...props}>
+  <div data-slot="code-block-title" className={cn('flex items-center gap-2', className)} {...props}>
     {children}
   </div>
 )
@@ -334,7 +344,7 @@ export const CodeBlockFilename = ({
   className,
   ...props
 }: HTMLAttributes<HTMLSpanElement>) => (
-  <span className={cn('font-mono', className)} {...props}>
+  <span data-slot="code-block-filename" className={cn('font-mono', className)} {...props}>
     {children}
   </span>
 )
@@ -344,7 +354,11 @@ export const CodeBlockActions = ({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('-my-1 -me-1 flex items-center gap-2', className)} {...props}>
+  <div
+    data-slot="code-block-actions"
+    className={cn('-my-1 -me-1 flex items-center gap-2', className)}
+    {...props}
+  >
     {children}
   </div>
 )
@@ -441,7 +455,7 @@ export const CodeBlockCopyButton = ({
 }: CodeBlockCopyButtonProps) => {
   const [isCopied, setIsCopied] = useState(false)
   const timeoutRef = useRef<number>(0)
-  const { code } = useContext(CodeBlockContext)
+  const { code } = useCodeBlockContext()
 
   const copyToClipboard = useCallback(async () => {
     if (typeof window === 'undefined' || !navigator?.clipboard?.writeText) {

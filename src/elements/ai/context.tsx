@@ -1,13 +1,15 @@
 'use client'
 
+import { type ComponentProps, createContext, useContext, useMemo } from 'react'
+
+import type { LanguageModelUsage } from 'ai'
+
+import { getUsage } from 'tokenlens'
+
 import { Button } from '#/components/button'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '#/components/hover-card'
 import { Progress } from '#/components/progress'
 import { cn } from '#/lib/utils'
-import type { LanguageModelUsage } from 'ai'
-import type { ComponentProps } from 'react'
-import { createContext, useContext, useMemo } from 'react'
-import { getUsage } from 'tokenlens'
 
 const PERCENT_MAX = 100
 const ICON_RADIUS = 10
@@ -60,6 +62,7 @@ const ContextIcon = () => {
   return (
     <svg
       aria-label="Model context usage"
+      data-slot="context-icon"
       height="20"
       role="img"
       style={{ color: 'currentcolor' }}
@@ -147,7 +150,11 @@ export const ContextContentHeader = ({
   }).format(maxTokens)
 
   return (
-    <div className={cn('w-full space-y-2 p-3', className)} {...props}>
+    <div
+      className={cn('w-full space-y-2 p-3', className)}
+      data-slot="context-content-header"
+      {...props}
+    >
       {children ?? (
         <>
           <div className="flex items-center justify-between gap-3 text-xs">
@@ -168,7 +175,7 @@ export const ContextContentHeader = ({
 export type ContextContentBodyProps = ComponentProps<'div'>
 
 export const ContextContentBody = ({ children, className, ...props }: ContextContentBodyProps) => (
-  <div className={cn('w-full p-3', className)} {...props}>
+  <div className={cn('w-full p-3', className)} data-slot="context-content-body" {...props}>
     {children}
   </div>
 )
@@ -201,6 +208,7 @@ export const ContextContentFooter = ({
         'flex w-full items-center justify-between gap-3 bg-secondary p-3 text-xs',
         className,
       )}
+      data-slot="context-content-footer"
       {...props}
     >
       {children ?? (
@@ -250,7 +258,11 @@ export const ContextInputUsage = ({ className, children, ...props }: ContextInpu
   }).format(inputCost ?? 0)
 
   return (
-    <div className={cn('flex items-center justify-between text-xs', className)} {...props}>
+    <div
+      className={cn('flex items-center justify-between text-xs', className)}
+      data-slot="context-input-usage"
+      {...props}
+    >
       <span className="text-muted-foreground">Input</span>
       <TokensWithCost costText={inputCostText} tokens={inputTokens} />
     </div>
@@ -283,7 +295,11 @@ export const ContextOutputUsage = ({ className, children, ...props }: ContextOut
   }).format(outputCost ?? 0)
 
   return (
-    <div className={cn('flex items-center justify-between text-xs', className)} {...props}>
+    <div
+      className={cn('flex items-center justify-between text-xs', className)}
+      data-slot="context-output-usage"
+      {...props}
+    >
       <span className="text-muted-foreground">Output</span>
       <TokensWithCost costText={outputCostText} tokens={outputTokens} />
     </div>
@@ -320,7 +336,11 @@ export const ContextReasoningUsage = ({
   }).format(reasoningCost ?? 0)
 
   return (
-    <div className={cn('flex items-center justify-between text-xs', className)} {...props}>
+    <div
+      className={cn('flex items-center justify-between text-xs', className)}
+      data-slot="context-reasoning-usage"
+      {...props}
+    >
       <span className="text-muted-foreground">Reasoning</span>
       <TokensWithCost costText={reasoningCostText} tokens={reasoningTokens} />
     </div>
@@ -353,7 +373,11 @@ export const ContextCacheUsage = ({ className, children, ...props }: ContextCach
   }).format(cacheCost ?? 0)
 
   return (
-    <div className={cn('flex items-center justify-between text-xs', className)} {...props}>
+    <div
+      className={cn('flex items-center justify-between text-xs', className)}
+      data-slot="context-cache-usage"
+      {...props}
+    >
       <span className="text-muted-foreground">Cache</span>
       <TokensWithCost costText={cacheCostText} tokens={cacheTokens} />
     </div>

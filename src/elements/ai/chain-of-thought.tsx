@@ -1,13 +1,16 @@
 'use client'
 
+import type { ComponentProps, ReactNode } from 'react'
+import { createContext, memo, useContext, useMemo } from 'react'
+
 import { useControllableState } from '@radix-ui/react-use-controllable-state'
+
 import { Badge } from '#/components/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#/components/collapsible'
 import { cn } from '#/lib/utils'
+
 import type { LucideIcon } from 'lucide-react'
 import { BrainIcon, ChevronDownIcon, DotIcon } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
-import { createContext, memo, useContext, useMemo } from 'react'
 
 interface ChainOfThoughtContextValue {
   isOpen: boolean
@@ -74,7 +77,7 @@ export const ChainOfThoughtHeader = memo(
             'flex w-full items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-foreground',
             className,
           )}
-          data-slot="chain-of-thought-trigger"
+          data-slot="chain-of-thought-header"
           {...props}
         >
           <BrainIcon className="size-4" />
@@ -118,6 +121,7 @@ export const ChainOfThoughtStep = memo(
         'fade-in-0 slide-in-from-top-2 animate-in',
         className,
       )}
+      data-slot="chain-of-thought-step"
       {...props}
     >
       <div className="relative mt-0.5">
@@ -137,7 +141,11 @@ export type ChainOfThoughtSearchResultsProps = ComponentProps<'div'>
 
 export const ChainOfThoughtSearchResults = memo(
   ({ className, ...props }: ChainOfThoughtSearchResultsProps) => (
-    <div className={cn('flex flex-wrap items-center gap-2', className)} {...props} />
+    <div
+      className={cn('flex flex-wrap items-center gap-2', className)}
+      data-slot="chain-of-thought-search-results"
+      {...props}
+    />
   ),
 )
 
@@ -147,6 +155,7 @@ export const ChainOfThoughtSearchResult = memo(
   ({ className, children, ...props }: ChainOfThoughtSearchResultProps) => (
     <Badge
       className={cn('gap-1 px-2 py-0.5 font-normal text-xs', className)}
+      data-slot="chain-of-thought-search-result"
       variant="secondary"
       {...props}
     >
@@ -185,7 +194,7 @@ export type ChainOfThoughtImageProps = ComponentProps<'div'> & {
 
 export const ChainOfThoughtImage = memo(
   ({ className, children, caption, ...props }: ChainOfThoughtImageProps) => (
-    <div className={cn('mt-2 space-y-2', className)} {...props}>
+    <div className={cn('mt-2 space-y-2', className)} data-slot="chain-of-thought-image" {...props}>
       <div className="relative flex max-h-[22rem] items-center justify-center overflow-hidden rounded-lg bg-muted p-3">
         {children}
       </div>
