@@ -1,0 +1,126 @@
+# Anti-patterns Constraints
+# Known violations and anti-patterns to avoid
+# Sources: anti-pattern-detector analysis
+
+description: >
+  Patterns found in the codebase that violate established conventions.
+  Each entry includes file references, severity, and correct approach.
+
+violations:
+  - id: ai-elements-missing-data-slot
+    severity: high
+    description: >
+      18 of 19 AI elements in src/elements/ai/ are missing data-slot
+      attributes entirely. Only plan.tsx includes them.
+    files:
+      - src/elements/ai/message.tsx
+      - src/elements/ai/conversation.tsx
+      - src/elements/ai/prompt-input.tsx
+      - src/elements/ai/shimmer.tsx
+      - src/elements/ai/chain-of-thought.tsx
+      - src/elements/ai/reasoning.tsx
+      - src/elements/ai/tool.tsx
+      - src/elements/ai/task.tsx
+      - src/elements/ai/code-block.tsx
+      - src/elements/ai/sources.tsx
+      - src/elements/ai/suggestion.tsx
+      - src/elements/ai/confirmation.tsx
+      - src/elements/ai/checkpoint.tsx
+      - src/elements/ai/queue.tsx
+      - src/elements/ai/attachments.tsx
+      - src/elements/ai/context.tsx
+      - src/elements/ai/model-selector.tsx
+      - src/elements/ai/inline-citation.tsx
+    fix: >
+      Add data-slot="<kebab-case-name>" to every wrapper element.
+      Reference plan.tsx for the correct pattern.
+
+  - id: missing-use-client-navigation-menu
+    severity: high
+    description: >
+      src/components/navigation-menu.tsx wraps Radix primitives but is
+      missing the required 'use client' directive at line 1.
+    file: src/components/navigation-menu.tsx
+    fix: Add 'use client' at line 1
+
+  - id: unnecessary-use-client-table
+    severity: medium
+    description: >
+      src/components/table.tsx has 'use client' at line 1 but is pure
+      presentational. Since it doesn't use hooks, context, or browser APIs,
+      the directive should be removed.
+    file: src/components/table.tsx
+    fix: Remove 'use client' from line 1
+
+  - id: double-quote-use-client
+    severity: low
+    description: >
+      Files use double quotes for 'use client' instead of single quotes,
+      violating the project's single-quote convention.
+    files:
+      - src/components/sonner.tsx
+      - src/components/direction.tsx
+      - src/components/collapsible.tsx
+      - src/components/aspect-ratio.tsx
+
+  - id: console-error-in-production
+    severity: medium
+    description: >
+      code-block.tsx:228 has `console.error('Failed to highlight code:', error)`
+      — the only console.* statement in production code.
+    file: src/elements/ai/code-block.tsx
+    line: 228
+    fix: Remove or replace with proper error handling
+
+  - id: const-arrow-in-components
+    severity: medium
+    description: >
+      src/components/sonner.tsx and src/components/chart.tsx use const arrow
+      functions instead of function keyword, violating components/ convention.
+    files:
+      - src/components/sonner.tsx
+      - src/components/chart.tsx
+
+  - id: relative-imports-in-dashboard
+    severity: medium
+    description: >
+      src/examples/dashboard/ uses relative ../../../components/ imports
+      instead of #/ alias, violating the established import convention.
+    file: src/examples/dashboard/
+    fix: Replace relative imports with #/ alias imports
+
+  - id: missing-radix-controllable-state
+    severity: high
+    description: >
+      @radix-ui/react-use-controllable-state is imported by reasoning.tsx
+      and chain-of-thought.tsx but NOT listed in package.json dependencies.
+    files:
+      - src/elements/ai/reasoning.tsx
+      - src/elements/ai/chain-of-thought.tsx
+    fix: >
+      Add @radix-ui/react-use-controllable-state to package.json dependencies
+
+  - id: missing-storybook-story
+    severity: low
+    description: >
+      src/elements/ai/checkpoint.tsx has no Storybook story.
+    file: src/elements/ai/checkpoint.tsx
+    fix: Create src/stories/elements/checkpoint.stories.tsx
+
+  - id: typography-forwardref-legacy
+    severity: info
+    description: >
+      src/components/typography.tsx uses React.forwardRef and
+      React.ComponentPropsWithoutRef — patterns found nowhere else.
+      Also uses const instead of function keyword and lacks data-slot.
+    file: src/components/typography.tsx
+    fix: Do not replicate this pattern. Use Pattern C (simple wrapper) instead.
+
+  - id: unused-dependencies-potential
+    severity: low
+    description: >
+      bun-plugin-tailwind and @tailwindcss/postcss may be unused with
+      Tailwind v4's Vite plugin. Verify before removing.
+    packages:
+      - bun-plugin-tailwind
+      - '@tailwindcss/postcss'

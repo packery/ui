@@ -1,0 +1,250 @@
+# Domain Constraints
+# Business terminology and domain concepts for @packery/ui
+
+# ============================================================
+# Universal Components
+# ============================================================
+universal_components:
+  description: >
+    Framework-level UI primitives that work in any React application.
+    Published as @packery/ui/components/<name>.
+
+  categories:
+    inputs:
+      - button
+      - input
+      - textarea
+      - select
+      - native-select
+      - combobox
+      - checkbox
+      - radio-group
+      - switch
+      - toggle
+      - toggle-group
+      - slider
+      - input-otp
+
+    layout:
+      - card
+      - dialog
+      - sheet
+      - drawer
+      - popover
+      - tooltip
+      - hover-card
+      - accordion
+      - collapsible
+      - tabs
+      - separator
+      - aspect-ratio
+      - resizable
+      - scroll-area
+      - sidebar
+      - breadcrumb
+      - pagination
+
+    feedback:
+      - alert
+      - alert-dialog
+      - progress
+      - skeleton
+      - spinner
+      - empty
+      - sonner
+
+    navigation:
+      - dropdown-menu
+      - context-menu
+      - menubar
+      - navigation-menu
+
+    display:
+      - badge
+      - kbd
+      - label
+      - typography
+      - table
+      - chart
+      - carousel
+      - calendar
+      - command
+
+    utility:
+      - button-group
+      - input-group
+      - direction
+      - item
+      - form
+      - field
+
+# ============================================================
+# AI Elements
+# ============================================================
+ai_elements:
+  description: >
+    Domain-specific compound patterns for AI chat interfaces.
+    Published as @packery/ui/elements/ai/<name>.
+
+  messaging:
+    - id: message
+      description: >
+        Individual chat message. Role-aware (user vs assistant).
+        Composes content, actions, and branch navigation.
+      key_props: [from (role)]
+      states: [user, assistant]
+
+    - id: conversation
+      description: >
+        Scrollable message container. Manages auto-scroll, stick-to-bottom.
+      key_props: []
+      states: [streaming, idle]
+
+    - id: prompt-input
+      description: >
+        Chat input with attachments, model selector, send button.
+      key_props: [onSubmit, isStreaming]
+      states: [idle, streaming, disabled]
+
+  content:
+    - id: chain-of-thought
+      description: >
+        Collapsible panel showing AI reasoning steps.
+        Auto-opens during streaming, auto-closes when done.
+      key_props: [isStreaming, open, defaultOpen, duration]
+      states: [streaming, complete, collapsed]
+
+    - id: reasoning
+      description: >
+        Similar to chain-of-thought but with timing display.
+        Shows "Thinking..." shimmer during streaming.
+      key_props: [isStreaming, open, defaultOpen, duration]
+      states: [streaming, complete, collapsed]
+
+    - id: code-block
+      description: >
+        Syntax-highlighted code display with copy button.
+      key_props: [language, code]
+      states: [idle, copied]
+
+    - id: shimmer
+      description: >
+        Animated loading placeholder for streaming content.
+      key_props: [duration]
+      states: [active]
+
+  interactivity:
+    - id: tool
+      description: >
+        Displays AI tool invocations (tool-call/tool-result).
+        Collapsible with status indicators.
+      key_props: [invocation]
+      states: [call, result, error]
+
+    - id: task
+      description: >
+        Task tracking component showing multi-step AI operations.
+      key_props: [tasks]
+      states: [pending, in_progress, completed, error]
+
+    - id: plan
+      description: >
+        Collapsible plan display showing AI-generated plans.
+      key_props: [isStreaming]
+      states: [streaming, complete]
+
+    - id: confirmation
+      description: >
+        User confirmation dialog for AI-suggested actions.
+      key_props: [onConfirm, onCancel]
+      states: [idle, confirmed, cancelled]
+
+    - id: suggestion
+      description: >
+        Suggested follow-up prompts or actions.
+      key_props: [suggestions, onSelect]
+      states: [idle]
+
+  data:
+    - id: sources
+      description: >
+        Source citations for AI-generated content.
+      key_props: [sources]
+      states: [idle, expanded]
+
+    - id: inline-citation
+      description: >
+        Inline citation markers within message content.
+      key_props: [sourceId]
+      states: [idle, active]
+
+    - id: context
+      description: >
+        Context window display showing token usage.
+      key_props: [tokens, maxTokens]
+      states: [normal, warning, critical]
+
+  utilities:
+    - id: attachments
+      description: >
+        File attachment display for chat messages.
+      key_props: [files]
+      states: [idle, uploading, uploaded, error]
+
+    - id: queue
+      description: >
+        Queued message display for pending AI responses.
+      key_props: [messages]
+      states: [queued, processing]
+
+    - id: model-selector
+      description: >
+        AI model selection dropdown.
+      key_props: [models, selectedModel, onSelect]
+      states: [idle]
+
+    - id: checkpoint
+      description: >
+        Message checkpoint/version display.
+      key_props: [checkpoints]
+      states: [idle]
+
+# ============================================================
+# Streaming States
+# ============================================================
+streaming_states:
+  description: 'Standard states used across AI elements for streaming content'
+  states:
+    - idle
+    - streaming
+    - complete
+    - error
+  usage: >
+    Typically driven by an `isStreaming` boolean prop.
+    Components auto-open during streaming and auto-close after completion.
+
+# ============================================================
+# Key Concepts
+# ============================================================
+key_concepts:
+  - id: slot-pattern
+    description: >
+      data-slot attribute names the component in the DOM.
+      Used for CSS targeting via `data-[slot=name]:` selectors.
+      Format: kebab-case. Every wrapper element gets one.
+
+  - id: variant-system
+    description: >
+      CVA (class-variance-authority) for variant definitions.
+      Exported alongside component for consumer use with VariantProps.
+
+  - id: compound-family
+    description: >
+      Multiple related components exported from one file.
+      Radix primitives wrapped with styling + data-slot attributes.
+      Pattern: Root → Trigger → Content → Item → etc.
+
+  - id: guard-hook
+    description: >
+      Context consumer hook that THROWS if used outside its provider.
+      Critical for type safety — prevents silent failures.

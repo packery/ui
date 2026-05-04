@@ -1,0 +1,236 @@
+# Pattern D: AI Element Composition
+# Compound components built by composing #/components/* primitives
+# with React context and guard hooks
+# Used by: message, conversation, reasoning, chain-of-thought, tool,
+#          task, plan, code-block, sources, suggestion, confirmation,
+#          checkpoint, queue, attachments, context, model-selector,
+#          inline-citation
+
+pattern: ai-element
+status: active
+tier: elements
+complexity: high
+
+description: >
+  Domain-specific compound component families in src/elements/ai/.
+  These compose `#/components/*` primitives (like Collapsible, Button, Card,
+  Tooltip, etc.) with React Context and guard hooks to create opinionated
+  AI chat UI patterns.
+  Uses `export const` arrow function style (different from src/components/).
+
+# ============================================================
+# Template
+# ============================================================
+template: |
+  'use client'
+
+  import { __Primitive__ } from '#/components/__primitive__'
+  import { cn } from '#/lib/utils'
+  import type { ComponentProps, ReactNode } from 'react'
+  import { createContext, memo, useContext, useMemo, useCallback } from 'react'
+
+  import { __InternalElement__ } from './__internal__'
+
+  // 1. Context type
+  interface __Name__ContextValue {
+    isStreaming: boolean
+    // ... other shared state
+  }
+
+  // 2. Context with null default (for guard hook)
+  const __Name__Context = createContext<__Name__ContextValue | null>(null)
+
+  // 3. Guard hook — MUST throw if outside provider
+  export const use__Name__ = () => {
+    const context = useContext(__Name__Context)
+    if (!context) {
+      throw new Error('__Name__ components must be used within __Name__')
+    }
+    return context
+  }
+
+  // 4. Main provider component (memo wrapped)
+  export type __Name__Props = ComponentProps<typeof __Primitive__> & {
+    isStreaming?: boolean
+    // ... domain-specific props
+  }
+
+  export const __Name__ = memo(({
+    className,
+    isStreaming = false,
+    children,
+    ...props
+  }: __Name__Props) => {
+    const contextValue = useMemo(
+      () => ({ isStreaming }),
+      [isStreaming],
+    )
+
+    return (
+      <__Name__Context.Provider value={contextValue}>
+        <__Primitive__
+          data-slot="__kebab_name__"
+          className={cn('base styles', className)}
+          {...props}
+        >
+          {children}
+        </__Primitive__>
+      </__Name__Context.Provider>
+    )
+  })
+
+  // 5. Sub-components (arrow function const)
+  export type __Name__SubProps = ComponentProps<typeof __SubPrimitive__>
+
+  export const __Name__Sub = ({ className, ...props }: __Name__SubProps) => (
+    <__SubPrimitive__
+      className={cn('sub styles', className)}
+      data-slot="__kebab_name__-sub"
+      {...props}
+    />
+  )
+
+# ============================================================
+# Canonical Example: Reasoning
+# Source: src/elements/ai/reasoning.tsx
+# ============================================================
+canonical_example:
+  file: src/elements/ai/reasoning.tsx
+  key_characteristics:
+    - "1. 'use client' at line 1 (always interactive)"
+    - '2. Imports from #/components/* (Collapsible, CollapsibleContent, CollapsibleTrigger)'
+    - '3. Imports from #/lib/utils (cn)'
+    - '4. Imports streaming libraries (streamdown, @streamdown/*) for content rendering'
+    - '5. Imports relative internals (./shimmer)'
+    - '6. Uses @radix-ui/react-use-controllable-state for controlled/uncontrolled state'
+    - '7. createContext with null default'
+    - '8. Guard hook: useReasoning() that THROWS if outside Reasoning'
+    - '9. Main component wrapped in memo()'
+    - '10. Context value wrapped in useMemo'
+    - '11. useCallback for stable handler references'
+    - '12. useRef for tracking streaming state across renders'
+    - '13. Multiple useEffect hooks for auto-open/auto-close behavior'
+    - '14. Named type exports: ReasoningProps, ReasoningTriggerProps'
+    - '15. Sub-components as export const (arrow functions)'
+
+  snippet: |
+    'use client'
+
+    import { useControllableState } from '@radix-ui/react-use-controllable-state'
+    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#/components/collapsible'
+    import { cn } from '#/lib/utils'
+    import { BrainIcon, ChevronDownIcon } from 'lucide-react'
+    import type { ComponentProps, ReactNode } from 'react'
+    import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+    import { Streamdown } from 'streamdown'
+
+    import { Shimmer } from './shimmer'
+
+    interface ReasoningContextValue {
+      isStreaming: boolean
+      isOpen: boolean
+      setIsOpen: (open: boolean) => void
+      duration: number | undefined
+    }
+
+    const ReasoningContext = createContext<ReasoningContextValue | null>(null)
+
+    export const useReasoning = () => {
+      const context = useContext(ReasoningContext)
+      if (!context) {
+        throw new Error('Reasoning components must be used within Reasoning')
+      }
+      return context
+    }
+
+    export type ReasoningProps = ComponentProps<typeof Collapsible> & {
+      isStreaming?: boolean
+      open?: boolean
+      defaultOpen?: boolean
+      onOpenChange?: (open: boolean) => void
+      duration?: number
+    }
+
+    export const Reasoning = memo(({ className, isStreaming = false, open,
+      defaultOpen, onOpenChange, duration: durationProp, children,
+      ...props }: ReasoningProps) => {
+      const resolvedDefaultOpen = defaultOpen ?? isStreaming
+      const isExplicitlyClosed = defaultOpen === false
+
+      const [isOpen, setIsOpen] = useControllableState<boolean>({
+        defaultProp: resolvedDefaultOpen,
+        onChange: onOpenChange,
+        prop: open,
+      })
+      const [duration, setDuration] = useControllableState<number | undefined>({
+        defaultProp: undefined,
+        prop: durationProp,
+      })
+
+      const hasEverStreamedRef = useRef(isStreaming)
+      const [hasAutoClosed, setHasAutoClosed] = useState(false)
+      const startTimeRef = useRef<number | null>(null)
+
+      useEffect(() => {
+        if (isStreaming) {
+          hasEverStreamedRef.current = true
+          if (startTimeRef.current === null) startTimeRef.current = Date.now()
+        } else if (startTimeRef.current !== null) {
+          setDuration(Math.ceil((Date.now() - startTimeRef.current) / 1000))
+          startTimeRef.current = null
+        }
+      }, [isStreaming, setDuration])
+
+      useEffect(() => {
+        if (isStreaming && !isOpen && !isExplicitlyClosed) setIsOpen(true)
+      }, [isStreaming, isOpen, setIsOpen, isExplicitlyClosed])
+
+      useEffect(() => {
+        if (hasEverStreamedRef.current && !isStreaming && isOpen && !hasAutoClosed) {
+          const timer = setTimeout(() => { setIsOpen(false); setHasAutoClosed(true) }, 1000)
+          return () => clearTimeout(timer)
+        }
+      }, [isStreaming, isOpen, setIsOpen, hasAutoClosed])
+
+      const handleOpenChange = useCallback((newOpen: boolean) => { setIsOpen(newOpen) }, [setIsOpen])
+
+      const contextValue = useMemo(
+        () => ({ duration, isOpen, isStreaming, setIsOpen }),
+        [duration, isOpen, isStreaming, setIsOpen],
+      )
+
+      return (
+        <ReasoningContext.Provider value={contextValue}>
+          <Collapsible className={cn('not-prose mb-4', className)} onOpenChange={handleOpenChange} open={isOpen} {...props}>
+            {children}
+          </Collapsible>
+        </ReasoningContext.Provider>
+      )
+    })
+
+# ============================================================
+# Canonical Example: Plan
+# Source: src/elements/ai/plan.tsx
+# ============================================================
+additional_example:
+  file: src/elements/ai/plan.tsx
+  note: >
+    Plan is the ONLY AI element with data-slot attributes on sub-components.
+    All other AI elements (except plan.tsx) are currently missing data-slot.
+    Plan should serve as the reference for correct data-slot usage in elements.
+
+# ============================================================
+# Rules
+# ============================================================
+rules:
+  - "Always 'use client' — AI elements are always interactive"
+  - 'Use `export const` arrow function style (NOT `function` keyword)'
+  - 'Main provider component wrapped in `memo()`'
+  - 'Context value wrapped in `useMemo`'
+  - 'Context guard hook MUST throw (not return undefined)'
+  - 'Callback handlers wrapped in `useCallback`'
+  - 'Compose from #/components/* primitives — never reimplement HTML directly'
+  - 'Import relative internals with `./` (same-directory pattern)'
+  - 'Export type definitions (Props types) alongside components'
+  - 'data-slot attributes required on ALL sub-components (see plan.tsx for reference)'
+  - 'useControllableState for open/close state that consumers can override'

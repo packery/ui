@@ -1,0 +1,174 @@
+# Pattern A: CVA Variant Wrapper
+# Single component with class-variance-authority variants
+# Used by: button, badge, toggle, toggle-group
+
+pattern: cva-wrapper
+status: active
+tier: components
+complexity: low
+
+description: >
+  A single component file that defines CVA variants and renders
+  one element. The variant object is exported alongside the component
+  so consumers can use VariantProps for type-safe variant extensions.
+
+# ============================================================
+# Template
+# ============================================================
+template: |
+  import * as React from 'react'
+  import { cva, type VariantProps } from 'class-variance-authority'
+  import { Slot } from 'radix-ui'
+
+  import { cn } from '#/lib/utils'
+
+  const __COMPONENT_NAME__Variants = cva(
+    'BASE_CLASSES',
+    {
+      variants: {
+        variant: { /* ... */ },
+        size: { /* ... */ },
+      },
+      defaultVariants: {
+        variant: 'default',
+        size: 'default',
+      },
+    },
+  )
+
+  function __COMPONENT_NAME__({
+    className,
+    variant = 'default',
+    size = 'default',
+    asChild = false,
+    ...props
+  }: React.ComponentProps<'__HTML_ELEMENT__'> &
+    VariantProps<typeof __COMPONENT_NAME__Variants> & {
+      asChild?: boolean
+    }) {
+    const Comp = asChild ? Slot.Root : '__HTML_ELEMENT__'
+
+    return (
+      <Comp
+        data-slot="__kebab_case_name__"
+        data-variant={variant}
+        data-size={size}
+        className={cn(__COMPONENT_NAME__Variants({ variant, size, className }))}
+        {...props}
+      />
+    )
+  }
+
+  export { __COMPONENT_NAME__, __COMPONENT_NAME__Variants }
+
+# ============================================================
+# Canonical Example: Button
+# Source: src/components/button.tsx
+# ============================================================
+canonical_example:
+  file: src/components/button.tsx
+  key_characteristics:
+    - '1. Import * as React, cva + VariantProps, Slot from radix-ui'
+    - '2. Import cn from #/lib/utils'
+    - '3. Define variants with cva(baseClasses, { variants, defaultVariants })'
+    - '4. function keyword for component (NOT const arrow)'
+    - "5. Props: React.ComponentProps<'element'> & VariantProps<typeof variants> & { asChild?: boolean }"
+    - "6. const Comp = asChild ? Slot.Root : 'element'"
+    - "7. data-slot='name', data-variant, data-size attributes"
+    - '8. className={cn(variants({ variant, size, className }))}'
+    - '9. Single export block: export { Component, componentVariants }'
+    - "10. NO 'use client' (unless component uses hooks — button doesn't need it)"
+
+  snippet: |
+    const buttonVariants = cva(
+      "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      {
+        variants: {
+          variant: {
+            default: 'bg-primary text-primary-foreground hover:bg-primary/80',
+            outline: 'border-border bg-background shadow-xs hover:bg-muted ...',
+            secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80 ...',
+            ghost: 'hover:bg-muted hover:text-foreground ...',
+            destructive: 'bg-destructive/10 text-destructive hover:bg-destructive/20 ...',
+            link: 'text-primary underline-offset-4 hover:underline',
+          },
+          size: {
+            'default': 'h-9 gap-1.5 px-2.5 ...',
+            'xs': 'h-6 gap-1 rounded-[min(var(--radius-md),8px)] px-2 text-xs ...',
+            'sm': 'h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 ...',
+            'lg': 'h-10 gap-1.5 px-2.5 ...',
+            'icon': 'size-9',
+          },
+        },
+        defaultVariants: { variant: 'default', size: 'default' },
+      },
+    )
+
+    function Button({
+      className,
+      variant = 'default',
+      size = 'default',
+      asChild = false,
+      ...props
+    }: React.ComponentProps<'button'> &
+      VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+      const Comp = asChild ? Slot.Root : 'button'
+      return (
+        <Comp
+          data-slot="button"
+          data-variant={variant}
+          data-size={size}
+          className={cn(buttonVariants({ variant, size, className }))}
+          {...props}
+        />
+      )
+    }
+
+    export { Button, buttonVariants }
+
+# ============================================================
+# Additional Example: Badge
+# Source: src/components/badge.tsx
+# ============================================================
+additional_example:
+  file: src/components/badge.tsx
+  differences_from_button:
+    - "Render 'span' instead of 'button'"
+    - 'No size variants (only variant)'
+    - 'group/badge for scoped CSS'
+    - 'Rounded-4xl for pill shape'
+
+# ============================================================
+# Rules
+# ============================================================
+rules:
+  - 'Always define the variant object as a const OUTSIDE the component'
+  - 'Export both the component and the variant object'
+  - 'Include data-variant={variant} and data-size={size} on the rendered element'
+  - 'Use Slot.Root from radix-ui for the asChild pattern (not Slot from @radix-ui/react-slot)'
+  - "The variant object name follows: <name>Variants (camelCase component + 'Variants')"
+  - 'Default variant values in function signature must match defaultVariants'
+
+# ============================================================
+# Anti-patterns
+# ============================================================
+anti_patterns:
+  - id: no-variant-export
+    description: "Forgetting to export the variant object — consumers can't use VariantProps"
+    wrong: 'export { Button }'
+    correct: 'export { Button, buttonVariants }'
+
+  - id: const-arrow-instead-of-function
+    description: 'Using const arrow function instead of function keyword'
+    wrong: 'const Button = ({ ...props }) => { ... }'
+    correct: 'function Button({ ...props }) { ... }'
+
+  - id: string-concat-classes
+    description: 'Using string concatenation instead of cn()'
+    wrong: 'className={`base ${className}`}'
+    correct: "className={cn('base', className)}"
+
+  - id: missing-data-slot
+    description: 'Missing data-slot attribute on the rendered element'
+    wrong: '<button className={cn(...)} {...props} />'
+    correct: '<button data-slot="button" className={cn(...)} {...props} />'

@@ -1,0 +1,19 @@
+import { Meta, Canvas, Story, Controls } from '@storybook/addon-docs/blocks'
+import SocialMeta from './social.stories'
+import * as SocialStories from './social.stories'
+
+<Meta of={SocialMeta} />
+
+## Props
+
+<Controls />
+
+## Icons
+
+<div className="flex flex-row gap-4">
+  <Story of={SocialStories.Github} />
+  <Story of={SocialStories.Instagram} />
+  <Story of={SocialStories.Linkedin} />
+  <Story of={SocialStories.Twitter} />
+  <Story of={SocialStories.X} />
+</div>

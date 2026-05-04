@@ -1,0 +1,105 @@
+# Stack Constraints
+# Technology stack for @packery/ui
+
+language:
+  id: typescript
+  version: '^6'
+  config: tsconfig.json
+  strict: true
+  jsx: react-jsx
+  module: ESNext
+  moduleResolution: bundler
+  target: ES2022
+  noEmit: true
+  note: >
+    Types are emitted via tsc --noEmit for typechecking only.
+    Consumers import .tsx source directly — no build or bundling.
+
+runtime:
+  id: bun
+  usage: development_scripts_only
+  note: >
+    Bun is used for dev scripts (dev, format, typecheck, build:storybook).
+    Not a production runtime — this is a library consumed by other projects.
+
+framework:
+  id: react
+  version: '^19'
+  note: >
+    React 19. Peer dependency. Library ships JSX source, consumers
+    provide their own React. No server components — all 'use client' or
+    pure presentational.
+
+styling:
+  engine: tailwind-css
+  version: '^4'
+  colorspace: oklch
+  dark_mode: class (.dark)
+  config: >
+    Tailwind v4 with @import 'shadcn/tailwind.css',
+    @import 'tw-animate-css', @custom-variant dark.
+    CSS variables for theming via oklch colorspace.
+    'components.json' config: style "base-vega", cssVariables true.
+
+primitives:
+  primary: radix-ui
+  version: '^1.4.0'
+  note: "Unified v2 package. All imports: import { X as XPrimitive } from 'radix-ui'"
+  secondary:
+    - id: '@base-ui/react'
+      version: '^1.4.0'
+      scope: combobox_only
+      rule: 'ONLY use @base-ui/react for Combobox. For everything else, use radix-ui.'
+
+icons:
+  library: lucide-react
+  version: '^0.563.0'
+
+css_utilities:
+  - id: tailwind-merge
+    version: '^3.4.0'
+    usage: 'twMerge() in cn() utility'
+  - id: clsx
+    version: '^2.1.1'
+    usage: 'clsx() in cn() utility'
+  - id: class-variance-authority
+    version: '^0.7.1'
+    usage: 'cva() for variant definitions'
+
+animation:
+  - id: motion
+    version: '^12.38.0'
+    type: peer_dependency
+    note: 'Formerly Framer Motion. Used for complex animations.'
+  - id: tw-animate-css
+    version: '^1.4.0'
+    type: dependency
+    note: 'Tailwind CSS animation utilities.'
+
+forms:
+  - id: react-hook-form
+    version: '^7.75.0'
+    type: peer_dependency
+  - id: zod
+    version: '^4.4.2'
+    type: dependency
+
+documentation:
+  tool: storybook
+  version: '^10 (next branch)'
+  builder: '@storybook/react-vite'
+
+testing:
+  note: >
+    No active test suite. @storybook/addon-vitest ^10.3.5 is installed
+    but test scripts are commented out. Storybook stories serve as
+    interactive documentation.
+
+formatting:
+  tool: prettier
+  version: '^3.8.3'
+  config:
+    singleQuote: true
+    trailingComma: all
+    semi: false
+    printWidth: 100

@@ -1,0 +1,186 @@
+# Architecture Constraints
+# Two-tier architecture for @packery/ui
+
+overview:
+  description: >
+    @packery/ui is a personal reusable code toolkit published on npm.
+    Two-tier architecture separates universal UI primitives from
+    domain-specific compound patterns.
+  tiers:
+    - id: components
+      location: src/components/
+      count: 58
+      description: >
+        Universal UI primitives — button, dialog, form, table, select,
+        accordion, tabs, etc. These are framework-level building blocks
+        that work in any React application.
+    - id: elements
+      location: src/elements/
+      count: 19 (all under ai/)
+      description: >
+        Domain-specific compound patterns. Currently only `ai/` for chat.
+        These compose `#/components/*` primitives with context + guard hooks
+        to create opinionated, domain-aware component families.
+
+  supporting:
+    - id: hooks
+      location: src/hooks/
+      description: Reusable React hooks
+    - id: lib
+      location: src/lib/
+      description: Utility functions (cn(), etc.)
+    - id: icons
+      location: src/icons/
+      description: Icon components
+    - id: themes
+      location: src/themes/
+      description: CSS theme files
+
+  internal:
+    - id: internal
+      location: src/internal/
+      description: >
+        Empty directory reserved for components not exported publicly.
+        Use for experimental or internal-only code.
+
+# ============================================================
+# Export rules
+# ============================================================
+exports:
+  description: >
+    Distributed via named deep-import exports from source. No build step —
+    `noEmit: true`. Consumers import `.tsx` directly and bundle themselves.
+  map:
+    - consumer_import: '@packery/ui/components/button'
+      resolves_to: 'src/components/button.tsx'
+    - consumer_import: '@packery/ui/elements/ai/message'
+      resolves_to: 'src/elements/ai/message.tsx'
+    - consumer_import: '@packery/ui/hooks/use-example'
+      resolves_to: 'src/hooks/use-example.ts'
+    - consumer_import: '@packery/ui/lib/utils'
+      resolves_to: 'src/lib/utils.ts'
+    - consumer_import: '@packery/ui/icons/example'
+      resolves_to: 'src/icons/example.tsx'
+    - consumer_import: '@packery/ui/themes/default'
+      resolves_to: 'src/themes/default.css'
+
+  requirement: >
+    Every new component file must be added to package.json `exports` field
+    AND `imports` field. Otherwise consumers get a resolution error.
+
+# ============================================================
+# Tier 1: Components (src/components/)
+# ============================================================
+tier_components:
+  description: >
+    Universal UI primitives. Single responsibility. Each file exports one
+    or more components that wrap an HTML element or Radix primitive.
+
+  structural_patterns:
+    - pattern: cva-wrapper
+      description: 'Single component with cva variants'
+      examples: [button, badge, toggle, toggle-group]
+      file: 'constraints/patterns/cva-wrapper.yaml'
+
+    - pattern: radix-compound
+      description: 'Multi-export compound family wrapping Radix primitives'
+      examples:
+        [
+          dialog,
+          accordion,
+          tabs,
+          select,
+          dropdown-menu,
+          popover,
+          tooltip,
+          collapsible,
+          hover-card,
+          menubar,
+          navigation-menu,
+          context-menu,
+          alert-dialog,
+        ]
+      file: 'constraints/patterns/radix-compound.yaml'
+
+    - pattern: simple-wrapper
+      description: 'Thin wrapper around HTML element or Radix element'
+      examples:
+        [
+          input,
+          textarea,
+          skeleton,
+          kbd,
+          spinner,
+          label,
+          separator,
+          progress,
+          slider,
+          switch,
+          checkbox,
+          radio-group,
+          scroll-area,
+          aspect-ratio,
+        ]
+      file: 'constraints/patterns/simple-wrapper.yaml'
+
+  key_rules:
+    - 'Use `function` keyword (not const arrow) for all component declarations'
+    - 'Every wrapper element gets data-slot attribute'
+    - "Props: React.ComponentProps<'element'> or ComponentProps<typeof Primitive>"
+    - "No 'use client' unless component uses hooks/context/browser APIs"
+
+# ============================================================
+# Tier 2: Elements (src/elements/)
+# ============================================================
+tier_elements:
+  description: >
+    Domain-specific compound patterns. Currently focused on AI chat (ai/).
+    These compose `#/components/*` primitives with React context and guard hooks.
+
+  structural_patterns:
+    - pattern: ai-element
+      description: 'Compound components with context + guard hooks'
+      examples:
+        [
+          message,
+          conversation,
+          reasoning,
+          chain-of-thought,
+          tool,
+          task,
+          plan,
+          code-block,
+          sources,
+          suggestion,
+        ]
+      file: 'constraints/patterns/ai-element.yaml'
+
+  key_rules:
+    - 'Use `export const` arrow function style (different from components/)'
+    - 'CreateContext + useContext with guard hook that THROWS'
+    - 'Context values wrapped in useMemo'
+    - 'Compose from #/components/* primitives'
+    - "Always 'use client' (elements are interactive)"
+    - 'memo() for context provider components'
+
+# ============================================================
+# Directory organization
+# ============================================================
+directory_rules:
+  - id: component-files-flat
+    rule: 'src/components/ files are flat (no subdirectories). Pattern: src/components/<kebab-case>.tsx'
+
+  - id: elements-by-domain
+    rule: "src/elements/<domain>/<kebab-case>.tsx. Currently only 'ai' domain exists."
+
+  - id: stories-by-type
+    rule: 'src/stories/ui/ for component stories, src/stories/elements/ for element stories'
+
+  - id: new-component-checklist
+    rule: |
+      1. Create file: src/components/<kebab-case>.tsx or src/elements/<domain>/<kebab-case>.tsx
+      2. Follow the correct structural pattern (A/B/C/D)
+      3. Create story: src/stories/ui/<kebab-case>.stories.tsx
+      4. Verify exports are declared in package.json `exports` field
+      5. Run `bun run typecheck` — zero errors required
+      6. Run `bun run format`

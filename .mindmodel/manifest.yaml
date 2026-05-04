@@ -1,0 +1,89 @@
+# @packery/ui — Mindmodel Manifest
+# Generated from analysis of /Users/daniel/github.com/Packery/ui
+# Format: mindmodel v2
+
+name: 'packery-ui'
+version: 2
+description: >
+  Personal reusable React component toolkit published as @packery/ui on npm.
+  Two-tier architecture: universal UI primitives (components/) + domain-specific
+  compound patterns (elements/ai/). Distributed via named deep-import exports
+  from source. No build step — consumers import .tsx directly.
+
+stack:
+  language: typescript
+  runtime: bun
+  framework: react-19
+  styling: tailwind-v4
+  primitives: radix-ui-v2
+
+categories:
+  - path: constraints/stack.yaml
+    group: stack
+    description: Technology stack — languages, runtimes, frameworks, CSS system
+
+  - path: constraints/dependencies.yaml
+    group: stack
+    description: Dependency rules, approved libraries, peer deps, and known issues
+
+  - path: constraints/conventions.yaml
+    group: style
+    description: Coding conventions — imports, exports, naming, component structure, directives
+
+  - path: constraints/architecture.yaml
+    group: architecture
+    description: Two-tier architecture — components vs elements, exports map, file organization
+
+  - path: constraints/domain.yaml
+    group: domain
+    description: Domain terminology — component categories, AI concepts, streaming states
+
+  - path: constraints/anti-patterns.yaml
+    group: ops
+    description: Known anti-patterns to avoid — missing data-slot, wrong use client, console.log, etc.
+
+  - path: constraints/patterns/cva-wrapper.yaml
+    group: patterns
+    description: Pattern A — CVA Variant Wrapper (button, badge, toggle)
+
+  - path: constraints/patterns/radix-compound.yaml
+    group: patterns
+    description: Pattern B — Compound Component Family wrapping Radix primitives (dialog, accordion, select, tabs)
+
+  - path: constraints/patterns/simple-wrapper.yaml
+    group: patterns
+    description: Pattern C — Simple Styled Wrapper (input, textarea, kbd, spinner, label, separator)
+
+  - path: constraints/patterns/ai-element.yaml
+    group: patterns
+    description: Pattern D — AI Element Composition (message, reasoning, chain-of-thought, plan, tool)
+
+  - path: constraints/patterns/typography-legacy.yaml
+    group: patterns
+    description: Pattern E — Typography forwardRef pattern (LEGACY, do not use for new components)
+
+components:
+  universal: 58
+  ai_elements: 19
+
+exports_map:
+  - prefix: './components/*'
+    target: 'src/components/*.tsx'
+  - prefix: './elements/*'
+    target: 'src/elements/*.tsx'
+  - prefix: './hooks/*'
+    target: 'src/hooks/*.ts'
+  - prefix: './lib/*'
+    target: 'src/lib/*.ts'
+  - prefix: './icons/*'
+    target: 'src/icons/*.tsx'
+  - prefix: './themes/*'
+    target: 'src/themes/*.css'
+
+aliases:
+  '#/components/*': 'src/components/*.tsx'
+  '#/elements/*': 'src/elements/*.tsx'
+  '#/hooks/*': 'src/hooks/*.ts'
+  '#/lib/*': 'src/lib/*.ts'
+  '#/icons/*': 'src/icons/*.tsx'
+  '#/themes/*': 'src/themes/*.css'

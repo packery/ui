@@ -1,0 +1,723 @@
+{
+  "meta": {
+    "project": "@packery/ui",
+    "version": "0.0.1",
+    "analyzedAt": "2026-05-03",
+    "sourceFilesScanned": "~180 files (src/**/*.{ts,tsx} + .storybook/*)",
+    "totalImportStatements": "~1368"
+  },
+  "dependencies": [
+    {
+      "name": "radix-ui",
+      "version": "^1.4.0",
+      "type": "dependency",
+      "category": "UI Primitives (Core)",
+      "usageCount": 34,
+      "usageFiles": [
+        "accordion.tsx",
+        "alert-dialog.tsx",
+        "aspect-ratio.tsx",
+        "avatar.tsx",
+        "badge.tsx",
+        "breadcrumb.tsx",
+        "button.tsx",
+        "button-group.tsx",
+        "checkbox.tsx",
+        "collapsible.tsx",
+        "context-menu.tsx",
+        "dialog.tsx",
+        "direction.tsx",
+        "dropdown-menu.tsx",
+        "form.tsx",
+        "hover-card.tsx",
+        "item.tsx",
+        "label.tsx",
+        "menubar.tsx",
+        "navigation-menu.tsx",
+        "popover.tsx",
+        "progress.tsx",
+        "radio-group.tsx",
+        "scroll-area.tsx",
+        "select.tsx",
+        "separator.tsx",
+        "sheet.tsx",
+        "sidebar.tsx",
+        "slider.tsx",
+        "switch.tsx",
+        "tabs.tsx",
+        "toggle.tsx",
+        "toggle-group.tsx",
+        "tooltip.tsx"
+      ],
+      "coreOrOneOff": "core",
+      "notes": "35 components import from the unified radix-ui package. Imports specific primitives like Slot, Select, Dialog, etc."
+    },
+    {
+      "name": "react",
+      "version": "^19",
+      "type": "dependency",
+      "category": "Core Framework",
+      "usageCount": 55,
+      "usageFiles": "Virtually all component files",
+      "coreOrOneOff": "core",
+      "notes": "Peer dependency of this library. Used in every component."
+    },
+    {
+      "name": "react-dom",
+      "version": "^19",
+      "type": "dependency",
+      "category": "Core Framework",
+      "usageCount": 0,
+      "usageFiles": "Not directly imported in src/",
+      "coreOrOneOff": "core",
+      "notes": "Listed as dependency but never directly imported in source code. Required as peer by React and Storybook."
+    },
+    {
+      "name": "class-variance-authority",
+      "version": "^0.7.1",
+      "type": "dependency",
+      "category": "Styling (Variant Management)",
+      "usageCount": 13,
+      "usageFiles": [
+        "alert.tsx",
+        "badge.tsx",
+        "button.tsx",
+        "button-group.tsx",
+        "empty.tsx",
+        "field.tsx",
+        "input-group.tsx",
+        "item.tsx",
+        "navigation-menu.tsx",
+        "sidebar.tsx",
+        "tabs.tsx",
+        "toggle.tsx",
+        "toggle-group.tsx"
+      ],
+      "coreOrOneOff": "core",
+      "notes": "Extensively used for component variant definitions via cva()."
+    },
+    {
+      "name": "lucide-react",
+      "version": "^0.563.0",
+      "type": "dependency",
+      "category": "Icons",
+      "usageCount": 19,
+      "usageFiles": "Most components and AI elements",
+      "coreOrOneOff": "core",
+      "notes": "Primary icon library. Also used by social.tsx via createLucideIcon for custom icons."
+    },
+    {
+      "name": "clsx",
+      "version": "^2.1.1",
+      "type": "dependency",
+      "category": "Styling (Utilities)",
+      "usageCount": 1,
+      "usageFiles": ["src/lib/utils.ts"],
+      "coreOrOneOff": "one-off (indirect)",
+      "notes": "Consumed indirectly via cn() helper. Only imported in one utility file."
+    },
+    {
+      "name": "tailwind-merge",
+      "version": "^3.4.0",
+      "type": "dependency",
+      "category": "Styling (Utilities)",
+      "usageCount": 1,
+      "usageFiles": ["src/lib/utils.ts"],
+      "coreOrOneOff": "one-off (indirect)",
+      "notes": "Consumed indirectly via cn() helper. Only imported in one utility file."
+    },
+    {
+      "name": "tailwindcss",
+      "version": "^4",
+      "type": "dependency",
+      "category": "Styling Framework",
+      "usageCount": 1,
+      "usageFiles": ["src/themes/global.css (CSS @import)"],
+      "coreOrOneOff": "core",
+      "notes": "Used via CSS @import. No TS/JS imports. Config via @tailwindcss/vite in .storybook."
+    },
+    {
+      "name": "tw-animate-css",
+      "version": "^1.4.0",
+      "type": "dependency",
+      "category": "Styling (Animations)",
+      "usageCount": 1,
+      "usageFiles": ["src/themes/global.css (CSS @import)"],
+      "coreOrOneOff": "one-off",
+      "notes": "Used via CSS @import for Tailwind animation utilities."
+    },
+    {
+      "name": "zod",
+      "version": "^4.4.2",
+      "type": "dependency",
+      "category": "Schema Validation",
+      "usageCount": 2,
+      "usageFiles": ["stories/ui/form.stories.tsx", "examples/dashboard/data-table.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used in examples/stories, not by actual components. Consumers bring their own."
+    },
+    {
+      "name": "recharts",
+      "version": "3.8.0",
+      "type": "dependency",
+      "category": "Charting",
+      "usageCount": 4,
+      "usageFiles": [
+        "components/chart.tsx",
+        "examples/dashboard/chart-area-interactive.tsx",
+        "examples/dashboard/data-table.tsx",
+        "stories/ui/chart.stories.tsx"
+      ],
+      "coreOrOneOff": "one-off",
+      "notes": "Used by chart.tsx wrapper component + dashboard examples."
+    },
+    {
+      "name": "sonner",
+      "version": "^2.0.7",
+      "type": "dependency",
+      "category": "Toast Notifications",
+      "usageCount": 3,
+      "usageFiles": [
+        "components/sonner.tsx",
+        "stories/ui/sonner.stories.tsx",
+        "examples/dashboard/data-table.tsx"
+      ],
+      "coreOrOneOff": "one-off",
+      "notes": "Wrapped in components/sonner.tsx as Toaster. Used in one example."
+    },
+    {
+      "name": "vaul",
+      "version": "^1.1.2",
+      "type": "dependency",
+      "category": "UI Primitive (Drawer)",
+      "usageCount": 1,
+      "usageFiles": ["components/drawer.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Used only for the Drawer component wrapper."
+    },
+    {
+      "name": "cmdk",
+      "version": "^1.1.1",
+      "type": "dependency",
+      "category": "UI Primitive (Command Palette)",
+      "usageCount": 1,
+      "usageFiles": ["components/command.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Used only for the Command component wrapper."
+    },
+    {
+      "name": "embla-carousel-react",
+      "version": "^8.6.0",
+      "type": "dependency",
+      "category": "UI Primitive (Carousel)",
+      "usageCount": 1,
+      "usageFiles": ["components/carousel.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Used only for the Carousel component wrapper."
+    },
+    {
+      "name": "input-otp",
+      "version": "^1.4.2",
+      "type": "dependency",
+      "category": "UI Primitive (OTP Input)",
+      "usageCount": 1,
+      "usageFiles": ["components/input-otp.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Used only for the InputOTP component wrapper."
+    },
+    {
+      "name": "react-day-picker",
+      "version": "^9.14.0",
+      "type": "dependency",
+      "category": "UI Primitive (Date Picker)",
+      "usageCount": 2,
+      "usageFiles": ["components/calendar.tsx", "stories/ui/calendar.stories.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Used only for the Calendar component wrapper."
+    },
+    {
+      "name": "react-resizable-panels",
+      "version": "^4.10.0",
+      "type": "dependency",
+      "category": "UI Primitive (Panels)",
+      "usageCount": 1,
+      "usageFiles": ["components/resizable.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Used only for the Resizable component wrapper."
+    },
+    {
+      "name": "date-fns",
+      "version": "^4.1.0",
+      "type": "dependency",
+      "category": "Date Utilities",
+      "usageCount": 1,
+      "usageFiles": ["stories/ui/calendar.stories.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used in Storybook stories, not by actual components."
+    },
+    {
+      "name": "next-themes",
+      "version": "^0.4.6",
+      "type": "dependency",
+      "category": "Theme Management",
+      "usageCount": 1,
+      "usageFiles": ["components/sonner.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used by sonner.tsx to sync toast theme with app theme."
+    },
+    {
+      "name": "@base-ui/react",
+      "version": "^1.4.0",
+      "type": "dependency",
+      "category": "UI Primitive (Combobox only)",
+      "usageCount": 1,
+      "usageFiles": ["components/combobox.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used for Combobox since radix-ui doesn't have one. Per AGENTS.md: @base-ui/react is ONLY for Combobox."
+    }
+  ],
+  "peerDependencies": [
+    {
+      "name": "ai",
+      "version": "^6.0.174",
+      "category": "AI SDK (Types)",
+      "usageCount": 7,
+      "usageFiles": [
+        "conversation.tsx",
+        "prompt-input.tsx",
+        "tool.tsx",
+        "attachments.tsx",
+        "context.tsx",
+        "confirmation.tsx",
+        "message.tsx"
+      ],
+      "coreOrOneOff": "core (domain-specific)",
+      "notes": "Used for type imports (UIMessage, ToolUIPart, FileUIPart, etc.) across all AI elements."
+    },
+    {
+      "name": "streamdown",
+      "version": "^2.5.0",
+      "category": "Stream Rendering",
+      "usageCount": 2,
+      "usageFiles": ["reasoning.tsx", "message.tsx"],
+      "coreOrOneOff": "core (domain-specific)",
+      "notes": "Used for Streamdown component rendering AI streams."
+    },
+    {
+      "name": "@streamdown/cjk",
+      "version": "^1.0.3",
+      "category": "Stream Rendering (CJK)",
+      "usageCount": 2,
+      "usageFiles": ["reasoning.tsx", "message.tsx"],
+      "coreOrOneOff": "one-off (domain-specific)",
+      "notes": "Used alongside streamdown for CJK text rendering."
+    },
+    {
+      "name": "@streamdown/code",
+      "version": "^1.1.1",
+      "category": "Stream Rendering (Code)",
+      "usageCount": 2,
+      "usageFiles": ["reasoning.tsx", "message.tsx"],
+      "coreOrOneOff": "one-off (domain-specific)",
+      "notes": "Used alongside streamdown for code block rendering."
+    },
+    {
+      "name": "@streamdown/math",
+      "version": "^1.0.2",
+      "category": "Stream Rendering (Math)",
+      "usageCount": 2,
+      "usageFiles": ["reasoning.tsx", "message.tsx"],
+      "coreOrOneOff": "one-off (domain-specific)",
+      "notes": "Used alongside streamdown for math rendering."
+    },
+    {
+      "name": "@streamdown/mermaid",
+      "version": "^1.0.2",
+      "category": "Stream Rendering (Mermaid)",
+      "usageCount": 2,
+      "usageFiles": ["reasoning.tsx", "message.tsx"],
+      "coreOrOneOff": "one-off (domain-specific)",
+      "notes": "Used alongside streamdown for mermaid diagram rendering."
+    },
+    {
+      "name": "motion",
+      "version": "^12.38.0",
+      "category": "Animation",
+      "usageCount": 1,
+      "usageFiles": ["shimmer.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Imported as 'motion/react'. Only used for the Shimmer animation component."
+    },
+    {
+      "name": "use-stick-to-bottom",
+      "version": "^1.1.4",
+      "category": "Chat Scroll Behavior",
+      "usageCount": 1,
+      "usageFiles": ["conversation.tsx"],
+      "coreOrOneOff": "one-off (domain-specific)",
+      "notes": "Used by Conversation AI element for auto-scroll behavior."
+    },
+    {
+      "name": "tokenlens",
+      "version": "^1.3.1",
+      "category": "Token Usage Tracking",
+      "usageCount": 1,
+      "usageFiles": ["context.tsx"],
+      "coreOrOneOff": "one-off (domain-specific)",
+      "notes": "Used by Context AI element for getUsage()."
+    },
+    {
+      "name": "react-hook-form",
+      "version": "^7.75.0",
+      "category": "Form Handling",
+      "usageCount": 2,
+      "usageFiles": ["components/form.tsx", "stories/ui/form.stories.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Used by the Form wrapper component + stories."
+    },
+    {
+      "name": "@hookform/resolvers",
+      "version": "^5.2.2",
+      "category": "Form Validation (Resolvers)",
+      "usageCount": 1,
+      "usageFiles": ["stories/ui/form.stories.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used in Storybook story for Form documentation."
+    },
+    {
+      "name": "@tanstack/react-table",
+      "version": "^8.21.3",
+      "category": "Data Table",
+      "usageCount": 1,
+      "usageFiles": ["examples/dashboard/data-table.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used in dashboard example, not by any public component."
+    },
+    {
+      "name": "@dnd-kit/core",
+      "version": "^6.3.1",
+      "category": "Drag & Drop",
+      "usageCount": 1,
+      "usageFiles": ["examples/dashboard/data-table.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used in dashboard example data-table."
+    },
+    {
+      "name": "@dnd-kit/modifiers",
+      "version": "^9.0.0",
+      "category": "Drag & Drop (Modifiers)",
+      "usageCount": 1,
+      "usageFiles": ["examples/dashboard/data-table.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used in dashboard example data-table."
+    },
+    {
+      "name": "@dnd-kit/sortable",
+      "version": "^10.0.0",
+      "category": "Drag & Drop (Sortable)",
+      "usageCount": 1,
+      "usageFiles": ["examples/dashboard/data-table.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used in dashboard example data-table."
+    },
+    {
+      "name": "@dnd-kit/utilities",
+      "version": "^3.2.2",
+      "category": "Drag & Drop (Utilities)",
+      "usageCount": 1,
+      "usageFiles": ["examples/dashboard/data-table.tsx"],
+      "coreOrOneOff": "one-off",
+      "notes": "Only used in dashboard example data-table."
+    },
+    {
+      "name": "shadcn",
+      "version": "^4.6.0",
+      "category": "CLI / CSS Theme",
+      "usageCount": 1,
+      "usageFiles": ["themes/global.css (CSS @import 'shadcn/tailwind.css')"],
+      "coreOrOneOff": "core",
+      "notes": "Used as CLI tool AND CSS import for shadcn/tailwind.css theme tokens."
+    }
+  ],
+  "devDependencies": {
+    "@storybook/react": {
+      "version": "next",
+      "category": "Storybook (Framework)",
+      "usageCount": 0,
+      "notes": "Framework adapter, not imported directly."
+    },
+    "@storybook/react-vite": {
+      "version": "next",
+      "category": "Storybook (Vite Integration)",
+      "usageCount": 2,
+      "usageFiles": [".storybook/main.tsx (type import)", ".storybook/preview.tsx (definePreview)"],
+      "notes": "Used for Storybook configuration."
+    },
+    "@storybook/addon-a11y": {
+      "version": "^10.3.5",
+      "category": "Storybook (Accessibility)",
+      "usageCount": 1,
+      "usageFiles": [".storybook/main.tsx (addons list)"],
+      "notes": "Storybook addon for a11y testing."
+    },
+    "@storybook/addon-docs": {
+      "version": "^10.3.5",
+      "category": "Storybook (Documentation)",
+      "usageCount": 2,
+      "usageFiles": [".storybook/main.tsx (addons list)", ".storybook/preview.tsx (import)"],
+      "notes": "Also imported as @storybook/addon-docs/blocks for DocsContainer."
+    },
+    "@storybook/addon-onboarding": {
+      "version": "^10.3.5",
+      "category": "Storybook (Onboarding)",
+      "usageCount": 0,
+      "notes": "Listed in addons config but commented out."
+    },
+    "@storybook/addon-vitest": {
+      "version": "^10.3.5",
+      "category": "Storybook (Testing)",
+      "usageCount": 0,
+      "notes": "Listed in addons config but commented out."
+    },
+    "storybook": {
+      "version": "next",
+      "category": "Storybook (CLI)",
+      "usageCount": 1,
+      "usageFiles": [".storybook/preview.tsx (storybook/viewport import)"],
+      "notes": "CLI tool, also imported as 'storybook/viewport' for MINIMAL_VIEWPORTS."
+    },
+    "@tailwindcss/vite": {
+      "version": "^4.2.2",
+      "category": "Build (Vite Plugin)",
+      "usageCount": 1,
+      "usageFiles": [".storybook/main.tsx"],
+      "notes": "Vite plugin for Tailwind CSS v4."
+    },
+    "@tailwindcss/postcss": {
+      "version": "^4.1.18",
+      "category": "Build (PostCSS Plugin)",
+      "usageCount": 0,
+      "notes": "PostCSS plugin for Tailwind CSS v4. No postcss.config file found at root."
+    },
+    "vite": {
+      "version": "^8.0.8",
+      "category": "Build (Bundler)",
+      "usageCount": 0,
+      "notes": "Used by Storybook, no direct imports in project source."
+    },
+    "postcss": {
+      "version": "^8.5.8",
+      "category": "Build (CSS Processing)",
+      "usageCount": 0,
+      "notes": "No postcss.config found at root. Possibly needed by @tailwindcss/postcss."
+    },
+    "typescript": {
+      "version": "^6",
+      "category": "Language",
+      "usageCount": 0,
+      "notes": "CLI tool for type-checking."
+    },
+    "prettier": {
+      "version": "^3.8.3",
+      "category": "Code Formatting",
+      "usageCount": 0,
+      "notes": "CLI tool for code formatting."
+    },
+    "@types/react": {
+      "version": "^19",
+      "category": "TypeScript Types",
+      "usageCount": 0,
+      "notes": "Type-only dependency."
+    },
+    "@types/react-dom": {
+      "version": "^19",
+      "category": "TypeScript Types",
+      "usageCount": 0,
+      "notes": "Type-only dependency."
+    },
+    "@types/bun": {
+      "version": "latest",
+      "category": "TypeScript Types",
+      "usageCount": 0,
+      "notes": "Type-only dependency for Bun. No direct bun imports in source."
+    },
+    "bun-plugin-tailwind": {
+      "version": "^0.1.2",
+      "category": "Build (Bun Plugin)",
+      "usageCount": 0,
+      "notes": "UNUSED — no imports found anywhere. Could be dead dependency."
+    }
+  },
+  "packagesImportedButNotInPackageJson": [
+    {
+      "name": "@radix-ui/react-use-controllable-state",
+      "importedIn": ["src/elements/ai/reasoning.tsx", "src/elements/ai/chain-of-thought.tsx"],
+      "usageCount": 2,
+      "severity": "medium",
+      "notes": "Imported as a sub-package of radix-ui. Works via hoisting but NOT listed in package.json dependencies/peerDependencies. AGENTS.md acknowledges this as a known issue."
+    }
+  ],
+  "deadOrCommentedOutImports": [
+    {
+      "package": "@tabler/icons-react",
+      "files": [
+        "examples/dashboard/app-sidebar.tsx",
+        "examples/dashboard/data-table.tsx",
+        "examples/dashboard/nav-user.tsx",
+        "examples/dashboard/nav-main.tsx"
+      ],
+      "status": "commented out — dead code"
+    },
+    {
+      "package": "@chromatic-com/storybook",
+      "files": [".storybook/main.tsx"],
+      "status": "commented out in addons config"
+    },
+    {
+      "package": "@storybook/addon-vitest",
+      "files": [".storybook/main.tsx"],
+      "status": "commented out in addons config"
+    },
+    {
+      "package": "@storybook/addon-onboarding",
+      "files": [".storybook/main.tsx"],
+      "status": "commented out in addons config"
+    }
+  ],
+  "internalImportAnalysis": {
+    "pathAlias": "#/ (configured in package.json imports and .storybook/main.tsx alias)",
+    "internalModules": {
+      "#/components/*": "57 component files, used across ~120 import sites",
+      "#/elements/ai/*": "19 AI element files, used across ~20 import sites",
+      "#/lib/utils": "cn() utility, used in ~35+ component files",
+      "#/hooks/*": "1 hook (use-mobile), used by sidebar.tsx",
+      "#/icons/*": "1 social icons file, used in stories",
+      "#/stories/*": "Story files",
+      "#/.storybook/*": "preview configuration, used by all story files"
+    },
+    "relativeImportsSameDir": "Used in elements/ai/ for cross-references (Shimmer, CodeBlock). Also dashboard example uses ../../../components/ imports instead of #/ aliases."
+  },
+  "dependencyCategorization": {
+    "coreFramework": ["react", "react-dom"],
+    "uiPrimitives": ["radix-ui (34 files, core)", "@base-ui/react (1 file, one-off)"],
+    "styling": [
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge",
+      "tailwindcss",
+      "tw-animate-css",
+      "shadcn (CSS theme)"
+    ],
+    "icons": ["lucide-react"],
+    "animation": ["motion (peer, 1 file)", "tw-animate-css"],
+    "forms": ["react-hook-form (peer)", "@hookform/resolvers (peer)", "zod"],
+    "dataDisplay": ["recharts", "@tanstack/react-table (peer)"],
+    "dragAndDrop": ["@dnd-kit/* (peer, 4 packages, 1 file)"],
+    "aiChat": [
+      "ai (peer)",
+      "streamdown (peer)",
+      "@streamdown/* (peer, 4 packages)",
+      "tokenlens (peer)",
+      "use-stick-to-bottom (peer)"
+    ],
+    "toast": ["sonner"],
+    "theme": ["next-themes"],
+    "date": ["date-fns", "react-day-picker"],
+    "date": ["date-fns", "react-day-picker"],
+    "buildTooling": [
+      "vite",
+      "typescript",
+      "postcss",
+      "@tailwindcss/vite",
+      "@tailwindcss/postcss",
+      "bun-plugin-tailwind"
+    ],
+    "storybook": [
+      "storybook",
+      "@storybook/react",
+      "@storybook/react-vite",
+      "@storybook/addon-a11y",
+      "@storybook/addon-docs"
+    ],
+    "codeQuality": ["prettier", "@types/react", "@types/react-dom", "@types/bun"]
+  },
+  "anomalies": {
+    "missingFromPackageJson": [
+      {
+        "package": "@radix-ui/react-use-controllable-state",
+        "files": ["src/elements/ai/reasoning.tsx", "src/elements/ai/chain-of-thought.tsx"],
+        "action": "Add to dependencies — currently works via hoisting but is not explicitly listed"
+      }
+    ],
+    "potentiallyUnused": [
+      {
+        "package": "bun-plugin-tailwind",
+        "reason": "No imports found anywhere. Storybook uses @tailwindcss/vite instead. No bun build config found.",
+        "action": "Consider removing from devDependencies"
+      },
+      {
+        "package": "@tailwindcss/postcss",
+        "reason": "No postcss.config found. No direct usage in source.",
+        "action": "Consider removing or adding postcss.config"
+      }
+    ],
+    "peerDepImportMismatches": [
+      {
+        "package": "shadcn",
+        "detail": "Listed as peer dep but imported via CSS @import 'shadcn/tailwind.css'. Not a JS import. This is valid but unusual for a peer dependency."
+      }
+    ],
+    "importStyleInconsistency": {
+      "detail": "examples/dashboard/ uses ../../../components/ relative paths instead of #/components/ aliases. 2 occurrences (scroll-area, separator)."
+    }
+  },
+  "summary": {
+    "totalUniquePackages": 43,
+    "dependencies": 21,
+    "peerDependencies": 17,
+    "devDependencies": 16,
+    "missingPackageJsonEntries": 1,
+    "potentiallyUnusedPackages": 2,
+    "coreDependencies": [
+      "react",
+      "radix-ui",
+      "lucide-react",
+      "class-variance-authority",
+      "tailwindcss",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "domainSpecific": [
+      "ai",
+      "streamdown",
+      "@streamdown/*",
+      "tokenlens",
+      "use-stick-to-bottom",
+      "motion"
+    ],
+    "oneOffWrappers": [
+      "cmdk",
+      "embla-carousel-react",
+      "input-otp",
+      "react-day-picker",
+      "react-resizable-panels",
+      "vaul",
+      "sonner",
+      "next-themes"
+    ],
+    "examplesOnly": [
+      "@dnd-kit/*",
+      "@tanstack/react-table",
+      "date-fns",
+      "@hookform/resolvers",
+      "recharts"
+    ],
+    "recommendations": [
+      "Add @radix-ui/react-use-controllable-state to dependencies",
+      "Remove bun-plugin-tailwind (unused)",
+      "Either add postcss.config or remove @tailwindcss/postcss",
+      "Convert examples/dashboard relative imports to #/ alias for consistency",
+      "Consider whether @dnd-kit/* and @tanstack/react-table should remain as peer deps or be moved to devDependencies since only used in examples"
+    ]
+  }
+}

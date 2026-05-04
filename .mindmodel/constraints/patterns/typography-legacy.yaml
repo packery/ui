@@ -1,0 +1,113 @@
+# Pattern E: Typography forwardRef (LEGACY)
+# Uses React.forwardRef and React.ComponentPropsWithoutRef
+# Used only by: typography.tsx
+
+pattern: typography-legacy
+status: legacy
+tier: components
+complexity: low
+do_not_use_for_new_components: true
+
+description: >
+  The ONLY file in the entire codebase that uses React.forwardRef()
+  and React.ComponentPropsWithoutRef. All other components use
+  either `function` keyword (components/) or `export const` (elements/).
+  This pattern is LEGACY and should NOT be replicated.
+
+# ============================================================
+# Why This Is Legacy
+# ============================================================
+rationale: |
+  1. NO OTHER component uses React.forwardRef — the rest use function keyword.
+  2. React.ComponentPropsWithoutRef is not used anywhere else.
+  3. Patterns A-D are the established patterns for this codebase.
+  4. Forwarding refs is generally unnecessary for leaf/styling components
+     in a library that doesn't use refs internally.
+
+# ============================================================
+# Current Implementation
+# Source: src/components/typography.tsx
+# ============================================================
+current_implementation:
+  file: src/components/typography.tsx
+  snippet: |
+    import * as React from 'react'
+    import { cn } from '#/lib/utils'
+
+    const H1 = React.forwardRef<HTMLHeadingElement, React.ComponentPropsWithoutRef<'h1'>>(
+      ({ className, ...props }, ref) => (
+        <h1
+          ref={ref}
+          className={cn('scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl', className)}
+          {...props}
+        />
+      ),
+    )
+
+    const H2 = React.forwardRef<HTMLHeadingElement, React.ComponentPropsWithoutRef<'h2'>>(
+      ({ className, ...props }, ref) => (
+        <h2
+          ref={ref}
+          className={cn('mt-10 scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight transition-colors first:mt-0', className)}
+          {...props}
+        />
+      ),
+    )
+
+    // ... H3, H4, P, BlockQuote, InlineCode, Lead, Large, Small, Muted
+    // All follow the same forwardRef pattern
+
+    export { BlockQuote, H1, H2, H3, H4, InlineCode, Large, Lead, Muted, P, Small }
+
+  observed_patterns:
+    - 'Uses const (not function keyword — violates components/ convention)'
+    - 'Uses React.forwardRef (unique in codebase)'
+    - 'Uses React.ComponentPropsWithoutRef (unique in codebase)'
+    - 'No data-slot attributes (violates convention)'
+    - "Uses 'const' instead of 'function' (violates convention for components/)"
+    - 'Single export block with multiple exports (correct — follows convention)'
+
+# ============================================================
+# What to do instead (for new components)
+# ============================================================
+migration_guide:
+  description: >
+    If you need a similar typography component, use the SIMPLE WRAPPER (Pattern C) style.
+    Typography-specific components do not need ref forwarding.
+
+  recommended_pattern: |
+    import { cn } from '#/lib/utils'
+
+    function H1({ className, ...props }: React.ComponentProps<'h1'>) {
+      return (
+        <h1
+          data-slot="h1"
+          className={cn('scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl', className)}
+          {...props}
+        />
+      )
+    }
+
+    export { H1 }
+
+# ============================================================
+# Anti-patterns (things this file does wrong)
+# ============================================================
+anti_patterns:
+  - id: forwardref-for-styling-wrapper
+    description: 'Using React.forwardRef when a simple function component would suffice'
+    severity: info
+
+  - id: component-props-without-ref
+    description: "Using React.ComponentPropsWithoutRef — prefer React.ComponentProps<'element'>"
+    severity: info
+
+  - id: const-arrow-for-component
+    description: 'Using const arrow instead of function keyword (violates components/ convention)'
+    severity: warning
+    correct: 'function H1({ ...props }) { ... }'
+    wrong: 'const H1 = React.forwardRef(({ ...props }, ref) => ...)'
+
+  - id: missing-data-slot
+    description: 'No data-slot attributes on any typography element'
+    severity: warning

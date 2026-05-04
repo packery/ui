@@ -1,0 +1,164 @@
+# Conventions Constraints
+# Coding conventions for @packery/ui
+# Sources: CODE_STYLE.md, AGENTS.md, source code analysis
+
+# ============================================================
+# Imports
+# ============================================================
+imports:
+  - id: hash-alias-internal
+    rule: 'ALWAYS use `#/` aliases for internal imports. Never relative paths across directories.'
+    example:
+      correct: "import { cn } from '#/lib/utils'"
+      wrong: "import { cn } from '../../lib/utils'"
+
+  - id: same-dir-relative-ok
+    rule: 'Same-directory relative imports (e.g., `./shimmer` from another AI element) are acceptable.'
+
+  - id: radix-always-aliased
+    rule: "Radix imports MUST be aliased: `import { Dialog as DialogPrimitive } from 'radix-ui'`"
+
+  - id: base-ui-combobox-only
+    rule: '@base-ui/react is ONLY for Combobox. Use radix-ui for everything else.'
+
+  - id: import-order
+    rule: >
+      Import order: React → external libs → `#/` internals → icons.
+      Blank line between each group.
+    example: |
+      import * as React from 'react'
+      import { cva } from 'class-variance-authority'
+
+      import { cn } from '#/lib/utils'
+
+      import { ChevronDownIcon } from 'lucide-react'
+
+  - id: react-namespace-import
+    rule: "Use `import * as React from 'react'` for any file needing React types."
+    example:
+      correct: "import * as React from 'react'"
+      wrong: "import React from 'react'"
+
+# ============================================================
+# Exports
+# ============================================================
+exports:
+  - id: named-exports-only
+    rule: 'NAMED exports only. No `export default`. Ever.'
+    severity: critical
+
+  - id: single-export-block
+    rule: 'All exports in a single `export { ... }` block at file bottom.'
+    example: |
+      export { Dialog, DialogClose, DialogContent, DialogDescription,
+        DialogFooter, DialogHeader, DialogOverlay, DialogPortal,
+        DialogTitle, DialogTrigger }
+
+  - id: export-variants-alongside-component
+    rule: 'Export variant objects alongside their components (consumers need `VariantProps`).'
+    example: |
+      export { Button, buttonVariants }
+
+# ============================================================
+# Components
+# ============================================================
+components:
+  - id: function-keyword
+    rule: 'Use `function` keyword for component declarations in src/components/. Not `const` arrow functions.'
+    scope: 'src/components/'
+    exception: 'src/elements/ai/ uses `export const` arrow function style'
+    example:
+      correct: 'function Button({ ...props }: Props) { return <button {...props} /> }'
+      wrong: 'const Button = ({ ...props }: Props) => { return <button {...props} /> }'
+
+  - id: data-slot-required
+    rule: "Every component/wrapper element gets a `data-slot='component-name'` attribute. Use kebab-case."
+    severity: critical
+    example: |
+      function Button({ ...props }) {
+        return <button data-slot="button" {...props} />
+      }
+    current_violations:
+      - '18 of 19 AI elements missing data-slot (only plan.tsx has them)'
+
+  - id: cn-class-merging
+    rule: 'Merge classes with `cn()` — never string concatenation or template literals.'
+    example:
+      correct: "className={cn('base-class', 'conditional-class', className)}"
+      wrong: 'className={`base-class ${className}`}'
+
+  - id: use-client-directive
+    rule: >
+      `'use client'` directive at line 1 ONLY if the component uses
+      React hooks, context, or browser APIs. Pure presentational components
+      should NOT have it.
+    example_correct: |
+      'use client'
+
+      import * as React from 'react'
+      // ... component using hooks
+    current_violations:
+      - "table.tsx has 'use client' but is pure presentational (should NOT have it)"
+      - "navigation-menu.tsx missing 'use client' but wraps Radix (needs it)"
+
+  - id: props-typing
+    rule: >
+      Props typed via `React.ComponentProps<'element'>` or
+      `ComponentProps<typeof Primitive>`.
+    example: |
+      // HTML element
+      function Input({ ...props }: React.ComponentProps<'input'>)
+
+      // Radix primitive
+      function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>)
+
+  - id: context-guard-throw
+    rule: 'Context guard hooks must THROW if used outside their provider — no silent returns.'
+    severity: critical
+    example: |
+      export const useReasoning = () => {
+        const context = useContext(ReasoningContext)
+        if (!context) {
+          throw new Error('Reasoning components must be used within Reasoning')
+        }
+        return context
+      }
+
+  - id: context-usememo
+    rule: 'Context values passed to providers should be wrapped in `useMemo`.'
+    example: |
+      const contextValue = useMemo(
+        () => ({ isStreaming, isOpen, duration }),
+        [isStreaming, isOpen, duration],
+      )
+      return (
+        <ReasoningContext.Provider value={contextValue}>
+          {children}
+        </ReasoningContext.Provider>
+      )
+
+# ============================================================
+# Strings & Formatting
+# ============================================================
+formatting:
+  - id: single-quotes
+    rule: 'Use single quotes for strings.'
+    note: "Some files violate this with double quotes in 'use client' directive"
+
+  - id: trailing-commas
+    rule: 'Trailing commas: all. Semi: false. Print width: 100.'
+
+# ============================================================
+# Naming
+# ============================================================
+naming:
+  - id: kebab-case-files
+    rule: 'Component files use kebab-case: `src/components/my-component.tsx`'
+
+  - id: pascal-case-components
+    rule: 'Component names use PascalCase: `function MyComponent() {}`'
+
+  - id: primitives-pascal-case-aliased
+    rule: >
+      Radix primitive imports: PascalCase with Primitive suffix.
+      `DialogPrimitive`, `SelectPrimitive`, `AccordionPrimitive`

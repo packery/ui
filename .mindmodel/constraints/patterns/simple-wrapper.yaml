@@ -1,0 +1,144 @@
+# Pattern C: Simple Styled Wrapper
+# Thin wrapper around HTML element or Radix element with Tailwind styling
+# Used by: input, textarea, skeleton, kbd, spinner, label, separator,
+#          progress, slider, switch, checkbox, radio-group, scroll-area,
+#          aspect-ratio
+
+pattern: simple-wrapper
+status: active
+tier: components
+complexity: low
+
+description: >
+  A component file that wraps a single HTML element (or Radix element)
+  with Tailwind CSS classes. No variants, no compound structure.
+  Pure presentational — does NOT need 'use client'.
+
+# ============================================================
+# Template
+# ============================================================
+template: |
+  import * as React from 'react'
+
+  import { cn } from '#/lib/utils'
+
+  function __COMPONENT_NAME__({ className, ...props }: React.ComponentProps<'__ELEMENT__'>) {
+    return (
+      <__ELEMENT__
+        data-slot="__kebab_name__"
+        className={cn('BASE_STYLES', className)}
+        {...props}
+      />
+    )
+  }
+
+  export { __COMPONENT_NAME__ }
+
+# ============================================================
+# Canonical Example: Input
+# Source: src/components/input.tsx
+# ============================================================
+canonical_example:
+  file: src/components/input.tsx
+  key_characteristics:
+    - '1. import * as React (for types)'
+    - '2. import cn from #/lib/utils'
+    - '3. function keyword (NOT const arrow)'
+    - "4. Props: React.ComponentProps<'input'>"
+    - "5. data-slot='input'"
+    - "6. className={cn('long style string', className)} — consumer className comes LAST"
+    - "7. {type} prop destructured explicitly so it isn't spread after the className"
+    - "8. No 'use client' — pure presentational"
+    - '9. Single export in export block'
+
+  snippet: |
+    import * as React from 'react'
+
+    import { cn } from '#/lib/utils'
+
+    function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
+      return (
+        <input
+          type={type}
+          data-slot="input"
+          className={cn(
+            'h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',
+            className,
+          )}
+          {...props}
+        />
+      )
+    }
+
+    export { Input }
+
+# ============================================================
+# Canonical Example: Kbd
+# Source: src/components/kbd.tsx
+# ============================================================
+additional_example_1:
+  file: src/components/kbd.tsx
+  snippet: |
+    import { cn } from '#/lib/utils'
+
+    function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
+      return (
+        <kbd
+          data-slot="kbd"
+          className={cn(
+            "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
+            className,
+          )}
+          {...props}
+        />
+      )
+    }
+
+    export { Kbd, KbdGroup }
+  note: >
+    Kbd also exports KbdGroup (a thin div wrapper). Both are simple wrappers.
+    Note: does NOT import * as React — doesn't need React namespace since
+    it only uses the 'kbd' and 'div' tags inline.
+
+# ============================================================
+# Rules
+# ============================================================
+rules:
+  - 'Use `function` keyword (NOT const arrow)'
+  - "Props typed via React.ComponentProps<'element'>"
+  - 'data-slot always present'
+  - "className={cn('base styles', className)} — consumer class goes LAST"
+  - "NO 'use client' unless the component uses hooks/context/browser APIs"
+  - 'Destructure specific HTML attributes (like `type`) BEFORE ...props spread'
+  - 'If component does not use any React types, React import can be omitted'
+  - 'Single export block at file bottom'
+
+# ============================================================
+# Anti-patterns
+# ============================================================
+anti_patterns:
+  - id: unnecessary-use-client
+    description: "Adding 'use client' to a pure presentational component"
+    wrong: |
+      'use client'
+
+      import * as React from 'react'
+      function Input({ ...props }) { ... }
+    correct: |
+      import * as React from 'react'
+      function Input({ ...props }) { ... }
+
+  - id: consumer-class-before-base
+    description: 'Putting consumer className before base styles (would be overridden)'
+    wrong: "className={cn(className, 'base styles')}"
+    correct: "className={cn('base styles', className)}"
+
+  - id: const-arrow-in-components
+    description: 'Using const arrow function instead of function keyword'
+    wrong: 'const Input = ({ ...props }) => { ... }'
+    correct: 'function Input({ ...props }) { ... }'
+
+  - id: missing-data-slot
+    description: 'Missing data-slot attribute'
+    wrong: '<input className={cn(...)} {...props} />'
+    correct: '<input data-slot="input" className={cn(...)} {...props} />'

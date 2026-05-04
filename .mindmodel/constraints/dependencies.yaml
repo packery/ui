@@ -1,0 +1,130 @@
+# Dependency Constraints
+# Approved libraries and dependency rules for @packery/ui
+
+rules:
+  - id: no-new-deps-without-justification
+    description: >
+      Dependencies are liability. Before adding any new package,
+      check if radix-ui, lucide-react, or an existing dep can do the job.
+
+  - id: peer-deps-stay-peer
+    description: >
+      Peer dependencies must remain peer deps.
+      Never move them to `dependencies`.
+      Current peer deps: motion, react-hook-form, @tanstack/react-table,
+      @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, ai, streamdown,
+      @streamdown/code, @streamdown/cjk, @streamdown/math, @streamdown/mermaid,
+      shadcn, use-stick-to-bottom.
+
+  - id: base-ui-combobox-only
+    description: >
+      @base-ui/react is ONLY for Combobox. Use radix-ui for everything else.
+
+  - id: radix-aliased-imports
+    description: >
+      Imports from radix-ui MUST be aliased:
+      `import { Dialog as DialogPrimitive } from 'radix-ui'`
+
+  - id: exports-field-required
+    description: >
+      Every new component file must be added to package.json `exports` field
+      and `imports` field. Otherwise consumers get a resolution error.
+
+approved:
+  dependencies:
+    - name: '@base-ui/react'
+      version: '^1.4.0'
+      scope: combobox_only
+    - name: class-variance-authority
+      version: '^0.7.1'
+    - name: clsx
+      version: '^2.1.1'
+    - name: cmdk
+      version: '^1.1.1'
+    - name: date-fns
+      version: '^4.1.0'
+    - name: embla-carousel-react
+      version: '^8.6.0'
+    - name: input-otp
+      version: '^1.4.2'
+    - name: lucide-react
+      version: '^0.563.0'
+    - name: next-themes
+      version: '^0.4.6'
+    - name: radix-ui
+      version: '^1.4.0'
+    - name: react
+      version: '^19'
+    - name: react-day-picker
+      version: '^9.14.0'
+    - name: react-dom
+      version: '^19'
+    - name: react-resizable-panels
+      version: '^4.10.0'
+    - name: recharts
+      version: '3.8.0'
+    - name: sonner
+      version: '^2.0.7'
+    - name: tailwind-merge
+      version: '^3.4.0'
+    - name: tailwindcss
+      version: '^4'
+      scope: dev_only
+    - name: tw-animate-css
+      version: '^1.4.0'
+    - name: vaul
+      version: '^1.1.2'
+    - name: zod
+      version: '^4.4.2'
+
+  peer_dependencies:
+    - name: ai
+      version: '^6.0.174'
+    - name: '@dnd-kit/core'
+      version: '^6.3.1'
+    - name: '@dnd-kit/sortable'
+      version: '^10.0.0'
+    - name: '@dnd-kit/utilities'
+      version: '^3.2.2'
+    - name: motion
+      version: '^12.38.0'
+    - name: react-hook-form
+      version: '^7.75.0'
+    - name: shadcn
+      version: '^3.6.1'
+    - name: streamdown
+      version: '^2.5.0'
+    - name: '@streamdown/cjk'
+      version: '^2.0.0'
+    - name: '@streamdown/code'
+      version: '^2.0.0'
+    - name: '@streamdown/math'
+      version: '^2.0.0'
+    - name: '@streamdown/mermaid'
+      version: '^2.0.0'
+    - name: '@tanstack/react-table'
+      version: '^8.21.3'
+    - name: use-stick-to-bottom
+      version: '^1.1.1'
+
+known_issues:
+  - id: missing-radix-controllable-state
+    severity: high
+    description: >
+      @radix-ui/react-use-controllable-state is imported by
+      src/elements/ai/reasoning.tsx and src/elements/ai/chain-of-thought.tsx
+      but is NOT listed in package.json dependencies. It works via hoisting
+      but must be added to dependencies for correctness.
+    files:
+      - 'src/elements/ai/reasoning.tsx'
+      - 'src/elements/ai/chain-of-thought.tsx'
+    fix: "Add '@radix-ui/react-use-controllable-state': 'latest' to dependencies"
+
+  - id: potentially-unused-deps
+    severity: low
+    description: >
+      bun-plugin-tailwind and @tailwindcss/postcss appear in devDependencies
+      but may be unused with Tailwind v4's Vite plugin. Verify before removing.
+    candidates:
+      - bun-plugin-tailwind
+      - '@tailwindcss/postcss'

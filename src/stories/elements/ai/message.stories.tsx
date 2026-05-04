@@ -1,0 +1,7 @@
+import preview from '#/.storybook/preview'
+
+const meta = preview.meta({
+  title: 'Elements/Ai/Message',
+})
+
+export default meta
